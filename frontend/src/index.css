@@ -40,4 +40,9 @@
     @apply bg-cream-warm text-foreground;
     font-family: 'Outfit', sans-serif;
   }
+  
+  /* Fix scroll momentum freezing on mobile iOS/Android browsers */
+  .overflow-y-auto, .overflow-auto {
+    -webkit-overflow-scrolling: touch !important;
+  }
 }

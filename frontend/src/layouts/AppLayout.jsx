@@ -49,7 +49,7 @@ export default function AppLayout() {
   );
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
+    <div className="flex h-screen h-[100dvh] bg-background overflow-hidden">
       <WakeUpBanner />
 
       {/* Mobile overlay */}

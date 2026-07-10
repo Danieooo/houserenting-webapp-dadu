@@ -207,12 +207,21 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
     }
     try {
       const blob = await toBlob(element, { backgroundColor: '#FDFBF7' });
+      let copiedToClipboard = false;
+
       if (navigator.clipboard && navigator.clipboard.write) {
-        await navigator.clipboard.write([
-          new ClipboardItem({ [blob.type]: blob })
-        ]);
-        toast.success('Đã chụp và sao chép ảnh hóa đơn vào clipboard!');
-      } else {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({ [blob.type]: blob })
+          ]);
+          copiedToClipboard = true;
+          toast.success('Đã chụp và sao chép ảnh hóa đơn vào clipboard!');
+        } catch (clipErr) {
+          console.warn('[Capture] Clipboard write failed, falling back to download:', clipErr);
+        }
+      }
+
+      if (!copiedToClipboard) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
