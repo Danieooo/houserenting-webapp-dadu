@@ -46,7 +46,9 @@ export default function DashboardPage() {
   const { data: occupancyRes, isLoading: loadingOccupancy } = useQuery({ queryKey: ['dashboard-occupancy'], queryFn: getOccupancyChartApi });
 
   const summary = summaryRes?.data?.data || {};
-  const unpaid = unpaidRes?.data?.data || [];
+  const unpaid = (unpaidRes?.data?.data || []).sort((a, b) => {
+    return a.room.name.localeCompare(b.room.name, undefined, { numeric: true, sensitivity: 'base' });
+  });
   const expiring = expiringRes?.data?.data || [];
   const revenueData = revenueRes?.data?.data || [];
   const occupancyData = occupancyRes?.data?.data || [];

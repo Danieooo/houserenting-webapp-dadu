@@ -76,6 +76,7 @@ model Tenant {
   moveOutDate DateTime?
   deposit     Int          @default(0)
   active      Boolean      @default(true)
+  isRepresentative Boolean  @default(false)
   files       TenantFile[]
   invoices    Invoice[]
   createdAt   DateTime     @default(now())

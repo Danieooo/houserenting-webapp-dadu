@@ -9,9 +9,10 @@ import {
   deleteTenantApi,
   moveOutTenantApi,
   getRoomsApi,
+  setTenantRepresentativeApi,
 } from '../services/api';
 import { formatDate, formatCurrency } from '../lib/utils';
-import { Plus, Eye, UserX, Users, Edit2, Phone, Calendar, Trash2 } from 'lucide-react';
+import { Plus, Eye, UserX, Users, Edit2, Phone, Calendar, Trash2, Star } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -243,6 +244,26 @@ export default function TenantsPage() {
   });
   const tenants = data?.data?.data || [];
 
+  const { mutate: setRepresentative } = useMutation({
+    mutationFn: setTenantRepresentativeApi,
+    onSuccess: async () => {
+      toast.success('Đã cập nhật người đại diện phòng');
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['tenants'] }),
+        qc.invalidateQueries({ queryKey: ['rooms'] }),
+        qc.invalidateQueries({ queryKey: ['invoices'] }),
+        qc.invalidateQueries({ queryKey: ['invoice'] }),
+      ]);
+    },
+    onError: (e) => toast.error(e.response?.data?.message || 'Lỗi thiết lập người đại diện'),
+  });
+
+  const sortedTenants = [...tenants].sort((a, b) => {
+    const roomA = a.room?.name || '';
+    const roomB = b.room?.name || '';
+    return roomA.localeCompare(roomB, undefined, { numeric: true, sensitivity: 'base' });
+  });
+
   const handleEdit = (tenant) => {
     setEditingTenant(tenant);
     setShowForm(true);
@@ -297,7 +318,7 @@ export default function TenantsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {tenants.map((tenant) => (
+          {sortedTenants.map((tenant) => (
             <div
               key={tenant.id}
               data-testid={`tenant-card-${tenant.id}`}
@@ -306,14 +327,25 @@ export default function TenantsPage() {
               <div>
                 <div className="mb-4 flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-100/50 bg-[#E8F5E9] text-base font-bold text-[#2E7D32]">
-                      {tenant.name.charAt(0).toUpperCase()}
-                    </div>
+                    <Link to={`/rooms/${tenant.room?.id}`} className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-emerald-100/50 bg-[#E8F5E9] text-xs font-black text-[#2E7D32] hover:bg-[#E8F5E9]/80 transition-colors" title={`Xem chi tiết phòng ${tenant.room?.name || ''}`}>
+                      {tenant.room?.name || '?'}
+                    </Link>
                     <div>
-                      <h3 className="text-base font-bold leading-tight text-slate-800">{tenant.name}</h3>
-                      <Link to={`/rooms/${tenant.room?.id}`} className="mt-1 inline-block text-xs font-semibold text-[#2E7D32] hover:underline">
-                        {tenant.room?.name}
-                      </Link>
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="text-base font-bold leading-tight text-slate-800">{tenant.name}</h3>
+                        {tenant.active && (
+                          <button
+                            onClick={() => setRepresentative(tenant.id)}
+                            className="text-amber-400 hover:text-amber-500 transition-colors p-1 rounded"
+                            title={tenant.isRepresentative ? "Đại diện phòng" : "Chọn làm đại diện phòng"}
+                          >
+                            <Star
+                              size={18}
+                              className={tenant.isRepresentative ? "fill-amber-400 text-amber-400" : "text-slate-300 hover:text-amber-500"}
+                            />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                   <span

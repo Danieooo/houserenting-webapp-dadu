@@ -328,8 +328,8 @@ exports.getInvoicePdf = async (req, res, next) => {
 
     // === QR Code Section: Ưu tiên ảnh QR tĩnh, fallback sang VietQR động ===
     const staticQrPath = path.join(__dirname, '..', '..', 'assets', 'qr_code.png');
-    const hasStaticQr = fs.existsSync(staticQrPath);
-    console.log('[PDF QR] Static QR path:', staticQrPath, '| Exists:', hasStaticQr);
+    const hasStaticQr = false;
+    console.log('[PDF QR] Static QR disabled per user request');
 
     let qrEmbedded = false;
 

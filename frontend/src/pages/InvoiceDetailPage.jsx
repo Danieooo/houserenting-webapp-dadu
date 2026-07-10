@@ -24,8 +24,10 @@ import {
   Copy,
   Check,
   Bell,
+  Camera,
 } from 'lucide-react';
 import { SkeletonDetail } from '../components/Skeleton';
+import { toBlob } from 'html-to-image';
 
 export default function InvoiceDetailPage() {
   const { id } = useParams();
@@ -34,6 +36,8 @@ export default function InvoiceDetailPage() {
   const [form, setForm] = useState({});
   const [showNotifyModal, setShowNotifyModal] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showPayModal, setShowPayModal] = useState(false);
+  const [payAmountInput, setPayAmountInput] = useState('');
 
   const { data: settingsData } = useQuery({
     queryKey: ['settings'],
@@ -165,6 +169,7 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
     onSuccess: () => {
       toast.success('Cập nhật thành công!');
       qc.invalidateQueries({ queryKey: ['invoice', id] });
+      qc.invalidateQueries({ queryKey: ['invoices'] });
       setEditing(false);
     },
     onError: (e) => toast.error(e.response?.data?.message || 'Lỗi cập nhật'),
@@ -175,6 +180,7 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
     onSuccess: () => {
       toast.success('Đã đánh dấu thu tiền!');
       qc.invalidateQueries({ queryKey: ['invoice', id] });
+      qc.invalidateQueries({ queryKey: ['invoices'] });
     },
     onError: (e) => toast.error(e.response?.data?.message || 'Lỗi'),
   });
@@ -190,6 +196,34 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
       URL.revokeObjectURL(url);
     } catch {
       toast.error('Lỗi tải PDF');
+    }
+  };
+
+  const handleCapture = async () => {
+    const element = document.getElementById('invoice-card-print');
+    if (!element) {
+      toast.error('Không tìm thấy vùng hóa đơn để chụp');
+      return;
+    }
+    try {
+      const blob = await toBlob(element, { backgroundColor: '#FDFBF7' });
+      if (navigator.clipboard && navigator.clipboard.write) {
+        await navigator.clipboard.write([
+          new ClipboardItem({ [blob.type]: blob })
+        ]);
+        toast.success('Đã chụp và sao chép ảnh hóa đơn vào clipboard!');
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hoadon-${invoice.room?.name || 'phong'}-${invoice.month}-${invoice.year}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast.success('Đã tải xuống ảnh hóa đơn (trình duyệt không hỗ trợ copy ảnh)!');
+      }
+    } catch (err) {
+      toast.error('Lỗi khi chụp hóa đơn');
+      console.error(err);
     }
   };
 
@@ -220,33 +254,56 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
             <p className="text-sm font-semibold text-slate-600 mt-0.5">{formatDate(invoice.periodStart)} – {formatDate(invoice.periodEnd)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
+            {/* Tạm tắt PDF và Gửi thông báo theo phản hồi UAT */}
+            {/*
             <button onClick={downloadPdf} data-testid="invoice-download-pdf-btn" className="flex items-center gap-1.5 px-4 py-2 border border-slate-100 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200">
               <Download size={13} /> PDF
             </button>
             <button onClick={() => setShowNotifyModal(true)} data-testid="invoice-notify-btn" className="flex items-center gap-1.5 px-4 py-2 bg-[#E8F5E9] border border-emerald-100/50 text-[#2E7D32] rounded-xl text-xs font-bold hover:bg-[#E8F5E9]/80 active:scale-[0.98] transition-all duration-200">
               <Bell size={13} /> Gửi thông báo
             </button>
+            */}
+            <button onClick={handleCapture} className="flex items-center gap-1.5 px-4 py-2 bg-[#E8F5E9] border border-emerald-200/50 text-[#2E7D32] rounded-xl text-xs font-bold hover:bg-emerald-100/50 active:scale-[0.98] transition-all duration-200">
+              <Camera size={13} /> Chụp hóa đơn
+            </button>
             {!invoice.paid && (
-              <>
-                <button onClick={() => setEditing(!editing)} className="flex items-center gap-1.5 px-4 py-2 border border-slate-100 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200">
-                  {editing ? <><X size={13} /> Hủy</> : <><Edit2 size={13} /> Sửa</>}
-                </button>
-                <button
-                  onClick={() => {
-                    if (confirm('Đánh dấu đã thu tiền?')) markPaid({ paidAmount: invoice.totalAmount });
-                  }}
-                  data-testid="invoice-pay-btn"
-                  disabled={paying}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-[#E8F5E9] border border-emerald-200/50 text-[#2E7D32] rounded-xl text-xs font-bold hover:bg-emerald-100/50 active:scale-[0.98] transition-all duration-200"
-                >
-                  <CheckCircle2 size={13} /> Thu tiền
-                </button>
-              </>
+              <button onClick={() => setEditing(!editing)} className="flex items-center gap-1.5 px-4 py-2 border border-slate-100 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200">
+                {editing ? <><X size={13} /> Hủy</> : <><Edit2 size={13} /> Sửa</>}
+              </button>
             )}
+            <button
+              onClick={() => {
+                setPayAmountInput(String(invoice.paidAmount || invoice.totalAmount));
+                setShowPayModal(true);
+              }}
+              data-testid="invoice-pay-btn"
+              disabled={paying}
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#E8F5E9] border border-emerald-200/50 text-[#2E7D32] rounded-xl text-xs font-bold hover:bg-emerald-100/50 active:scale-[0.98] transition-all duration-200"
+            >
+              <CheckCircle2 size={13} /> {invoice.paid || invoice.paidAmount > 0 ? 'Cập nhật thu tiền' : 'Thu tiền'}
+            </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div id="invoice-card-print" className="p-6 space-y-4 bg-[#FDFBF7]">
+          {/* Tùy chỉnh tiêu đề biên nhận hiển thị trong ảnh chụp */}
+          <div className="border-b border-dashed border-emerald-100/60 pb-4 space-y-1">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider block">Hóa đơn dịch vụ</span>
+                <h2 className="text-xl font-black text-slate-800">Phòng {invoice.room?.name}</h2>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider block">Tháng năm</span>
+                <span className="text-sm font-extrabold text-[#2E7D32]">Tháng {invoice.month}/{invoice.year}</span>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center text-xs font-semibold text-slate-500 pt-1 gap-1">
+              <span>Khách thuê: <strong className="text-slate-700">{invoice.tenant?.name}</strong></span>
+              <span>Kỳ tính: {formatDate(invoice.periodStart)} – {formatDate(invoice.periodEnd)}</span>
+            </div>
+          </div>
+
           {[
             ['Tiền phòng cơ bản', '-', formatCurrency(invoice.baseRent)],
             [`Tiền điện (Chỉ số: ${invoice.electricityPrev} → ${editing ? '?' : invoice.electricityNow})`, `${elecUsed} kWh × ${formatCurrency(invoice.electricityPrice)}`, formatCurrency(elecUsed * invoice.electricityPrice)],
@@ -268,11 +325,45 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
             <span className="text-2xl font-black text-[#0052CC]" data-testid="invoice-total-amount">{formatCurrency(invoice.totalAmount)}</span>
           </div>
 
-          <div className="pt-4">
-            <span className={`inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border ${invoice.paid ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-[#FFF3E0] text-[#E65100] border-orange-200/50'}`}>
-              {invoice.paid ? <><CheckCircle2 size={14} className="text-emerald-600" /> Đã thu {formatCurrency(invoice.paidAmount)} ({formatDate(invoice.paidDate)})</> : '⏳ Chưa thu tiền'}
-            </span>
+          <div className="pt-4 space-y-2">
+            {invoice.paid ? (
+              <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-100">
+                <CheckCircle2 size={14} className="text-emerald-600" /> Đã thu đủ {formatCurrency(invoice.paidAmount)} ({formatDate(invoice.paidDate)})
+              </span>
+            ) : invoice.paidAmount > 0 ? (
+              <div className="space-y-1.5">
+                <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-amber-50 text-amber-700 border-amber-200">
+                  <CheckCircle2 size={14} className="text-amber-600" /> Thu một phần (Chưa thu đủ)
+                </span>
+                <div className="flex gap-4 text-xs font-semibold px-1">
+                  <span className="text-slate-500">Đã thu: <strong className="text-slate-700">{formatCurrency(invoice.paidAmount)}</strong> ({formatDate(invoice.paidDate)})</span>
+                  <span className="text-rose-600">Còn thiếu: <strong className="text-rose-700">{formatCurrency(invoice.totalAmount - invoice.paidAmount)}</strong></span>
+                </div>
+              </div>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-[#FFF3E0] text-[#E65100] border-orange-200/50">
+                ⏳ Chưa thu tiền (Còn thiếu: {formatCurrency(invoice.totalAmount)})
+              </span>
+            )}
           </div>
+
+          {/* QR Code & Payment Info Section */}
+          {invoice.qrCodeDataUrl ? (
+            <div className="pt-6 border-t border-dashed border-emerald-100 flex flex-col items-center justify-center space-y-3 bg-[#F5F2EB]/30 rounded-2xl p-4 mt-4">
+              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Quét mã QR để thanh toán</span>
+              <img src={invoice.qrCodeDataUrl} alt="Payment QR Code" className="w-48 h-48 rounded-xl border border-slate-100 shadow-sm" />
+              {settings?.paymentInfo && (
+                <div className="text-center text-xs text-slate-500 font-medium max-w-md leading-relaxed whitespace-pre-line">
+                  {settings.paymentInfo}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="pt-6 border-t border-dashed border-red-100 flex flex-col items-center justify-center space-y-2 bg-red-50/30 rounded-2xl p-4 mt-4 text-center">
+              <span className="text-xs text-red-500 font-bold uppercase tracking-wider">⚠️ Chưa cấu hình thanh toán</span>
+              <p className="text-xs text-slate-500 max-w-md">Vui lòng truy cập trang Cài đặt và nhập Thông tin thanh toán để hệ thống tự động sinh mã QR chuyển khoản VietQR.</p>
+            </div>
+          )}
         </div>
 
         {editing && (
@@ -386,6 +477,92 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
                   {notifying ? 'Đang gửi Webhook...' : 'Đẩy Webhook'}
                 </button>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showPayModal && (
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-50 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-100 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.05)] max-w-md w-full overflow-hidden transform transition-all duration-300 animate-in fade-in zoom-in-95 backdrop-blur-md">
+            <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-white/50">
+              <h3 className="font-bold text-slate-800 flex items-center gap-2">
+                <CheckCircle2 size={18} className="text-[#2E7D32]" />
+                Thu tiền hóa đơn
+              </h3>
+              <button onClick={() => setShowPayModal(false)} className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 hover:bg-slate-100 rounded-full">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div className="flex justify-between items-start">
+                <div>
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Tổng cộng hóa đơn</span>
+                  <span className="text-2xl font-black text-slate-800">{formatCurrency(invoice.totalAmount)}</span>
+                </div>
+                {invoice.paidAmount > 0 && (
+                  <div className="text-right">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Đã trả trước đó</span>
+                    <span className="text-sm font-extrabold text-[#2E7D32]">{formatCurrency(invoice.paidAmount)}</span>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold mb-1.5 text-slate-500 uppercase tracking-wider">Tổng số tiền khách trả (đ)</label>
+                <input
+                  type="number"
+                  value={payAmountInput}
+                  onChange={(e) => setPayAmountInput(e.target.value)}
+                  className="w-full px-3.5 py-2.5 border border-slate-100 bg-white rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] outline-none transition-all duration-200"
+                />
+              </div>
+
+              {Number(payAmountInput || 0) < invoice.totalAmount ? (
+                <div className="bg-[#FFF3E0] border border-orange-200/50 text-[#E65100] rounded-xl p-3.5 text-xs space-y-1.5">
+                  <span className="font-bold block">⚠️ Khách trả thiếu: {formatCurrency(invoice.totalAmount - Number(payAmountInput || 0))}</span>
+                  <p>Số tiền còn thiếu này sẽ được tự động ghi nhận làm **Nợ cũ** cộng vào hóa đơn của tháng tiếp theo khi bạn khởi tạo hóa đơn mới cho phòng này.</p>
+                </div>
+              ) : Number(payAmountInput || 0) > invoice.totalAmount ? (
+                <div className="bg-blue-50 border border-blue-100 text-blue-700 rounded-xl p-3.5 text-xs">
+                  <span className="font-bold block">✨ Khách trả thừa: {formatCurrency(Number(payAmountInput || 0) - invoice.totalAmount)}</span>
+                </div>
+              ) : (
+                <div className="bg-[#E8F5E9]/50 border border-emerald-100 text-[#2E7D32] rounded-xl p-3.5 text-xs">
+                  <span className="font-bold block">✅ Thanh toán đầy đủ</span>
+                  <p>Hóa đơn sẽ được đánh dấu là đã hoàn thành thanh toán.</p>
+                </div>
+              )}
+
+              {(invoice.paidAmount > 0 || invoice.paid) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm('Xác nhận hủy thanh toán của hóa đơn này? (Số tiền đã thu sẽ trả về 0 và hóa đơn chuyển về Chưa thanh toán)')) {
+                      markPaid({ paidAmount: 0 });
+                      setShowPayModal(false);
+                    }
+                  }}
+                  className="w-full py-2 bg-rose-50 hover:bg-rose-100 border border-rose-100 text-rose-700 rounded-xl text-xs font-bold active:scale-[0.98] transition-all duration-200 mt-2"
+                >
+                  Reset thanh toán (Hủy tất cả tiền đã thu)
+                </button>
+              )}
+            </div>
+
+            <div className="px-6 py-4 border-t border-slate-100 bg-white/50 flex gap-3">
+              <button onClick={() => setShowPayModal(false)} className="flex-1 px-4 py-2.5 bg-white border border-slate-100 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-50 active:scale-[0.98] transition-all">Hủy</button>
+              <button
+                onClick={() => {
+                  markPaid({ paidAmount: Number(payAmountInput || 0) });
+                  setShowPayModal(false);
+                }}
+                disabled={paying || payAmountInput === ''}
+                className="flex-1 px-4 py-2.5 bg-[#2E7D32] hover:bg-[#2E7D32]/95 hover:shadow-[0_8px_20px_rgba(46,125,50,0.15)] text-white rounded-xl text-sm font-bold active:scale-[0.98] transition-all duration-200 shadow-md disabled:opacity-60"
+              >
+                Xác nhận thu
+              </button>
             </div>
           </div>
         </div>

@@ -48,51 +48,97 @@ function BulkCreateDialog({ onClose }) {
             </div>
           </div>
           
-          <div className="space-y-3">
+          <div className="space-y-4">
             {occupiedRooms.length === 0 ? (
               <p className="text-sm text-center text-slate-400 py-6 bg-slate-50 rounded-2xl border border-slate-100/50 font-medium">Không có phòng nào đang thuê</p>
             ) : occupiedRooms.map(r => {
               const prevE = r.invoices?.[0]?.electricityNow || 0;
               const prevW = r.invoices?.[0]?.waterNow || 0;
               return (
-                <div key={r.id} className="border border-slate-100 p-4 rounded-2xl text-sm flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between hover:bg-emerald-50/10 hover:border-emerald-100/50 transition-all duration-200">
-                   <div className="font-bold text-[#2E7D32]">{r.name}</div>
-                    <div className="flex flex-col sm:flex-row gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs text-slate-400 font-bold">Điện cũ:</span>
-                        <input type="number" defaultValue={prevE} 
-                           className="w-16 border border-slate-100 bg-slate-50/50 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] font-semibold text-slate-700 transition-all duration-200"
-                           onChange={e => {
-                             const current = readings[r.id] || {};
-                             setReadings({...readings, [r.id]: {...current, electricityPrev: e.target.value}});
-                           }} />
-                        <span className="text-xs text-slate-400 font-bold ml-1">Mới:</span>
-                        <input type="number" placeholder="Số mới" 
-                           data-testid={`bulk-electricity-now-${r.id}`}
-                           className="w-16 border border-slate-100 bg-slate-50/50 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] font-semibold text-slate-700 transition-all duration-200"
-                           onChange={e => {
-                             const current = readings[r.id] || {};
-                             setReadings({...readings, [r.id]: {...current, electricityNow: e.target.value}});
-                           }} />
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs text-slate-400 font-bold">Nước cũ:</span>
-                        <input type="number" defaultValue={prevW} 
-                           className="w-16 border border-slate-100 bg-slate-50/50 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] font-semibold text-slate-700 transition-all duration-200"
-                           onChange={e => {
-                             const current = readings[r.id] || {};
-                             setReadings({...readings, [r.id]: {...current, waterPrev: e.target.value}});
-                           }} />
-                        <span className="text-xs text-slate-400 font-bold ml-1">Mới:</span>
-                        <input type="number" placeholder="Số mới" 
-                           data-testid={`bulk-water-now-${r.id}`}
-                           className="w-16 border border-slate-100 bg-slate-50/50 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] font-semibold text-slate-700 transition-all duration-200"
-                           onChange={e => {
-                             const current = readings[r.id] || {};
-                             setReadings({...readings, [r.id]: {...current, waterNow: e.target.value}});
-                           }} />
+                <div key={r.id} className="border border-slate-100 p-5 rounded-2xl text-sm bg-slate-50/20 hover:bg-emerald-50/10 hover:border-emerald-100/50 transition-all duration-200 space-y-4">
+                  <div className="flex justify-between items-center border-b border-slate-100 pb-2">
+                    <div className="font-extrabold text-[#2E7D32] text-base">{r.name}</div>
+                    <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Chỉ số tháng này</span>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Điện (Electricity) */}
+                    <div className="space-y-2 p-3 bg-white rounded-xl border border-slate-100">
+                      <span className="text-xs font-black text-amber-600 block uppercase tracking-wider border-b border-slate-50 pb-1">⚡ Điện (kWh)</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Chỉ số cũ</label>
+                          <input type="number" defaultValue={prevE} 
+                             className="w-full border border-slate-100 bg-slate-50 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32]"
+                             onChange={e => {
+                               const current = readings[r.id] || {};
+                               setReadings({...readings, [r.id]: {...current, electricityPrev: e.target.value}});
+                             }} />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Chỉ số mới</label>
+                          <input type="number" placeholder="Số mới" 
+                             data-testid={`bulk-electricity-now-${r.id}`}
+                             className="w-full border border-slate-100 bg-slate-50 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32]"
+                             onChange={e => {
+                               const current = readings[r.id] || {};
+                               setReadings({...readings, [r.id]: {...current, electricityNow: e.target.value}});
+                             }} />
+                        </div>
                       </div>
                     </div>
+
+                    {/* Nước (Water) */}
+                    <div className="space-y-2 p-3 bg-white rounded-xl border border-slate-100">
+                      <span className="text-xs font-black text-blue-600 block uppercase tracking-wider border-b border-slate-50 pb-1">💧 Nước (m³)</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Chỉ số cũ</label>
+                          <input type="number" defaultValue={prevW} 
+                             className="w-full border border-slate-100 bg-slate-50 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32]"
+                             onChange={e => {
+                               const current = readings[r.id] || {};
+                               setReadings({...readings, [r.id]: {...current, waterPrev: e.target.value}});
+                             }} />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Chỉ số mới</label>
+                          <input type="number" placeholder="Số mới" 
+                             data-testid={`bulk-water-now-${r.id}`}
+                             className="w-full border border-slate-100 bg-slate-50 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32]"
+                             onChange={e => {
+                               const current = readings[r.id] || {};
+                               setReadings({...readings, [r.id]: {...current, waterNow: e.target.value}});
+                             }} />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Phí khác (Other Fees) */}
+                    <div className="space-y-2 p-3 bg-white rounded-xl border border-slate-100">
+                      <span className="text-xs font-black text-emerald-600 block uppercase tracking-wider border-b border-slate-50 pb-1">⚙️ Phí dịch vụ khác</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Tên dịch vụ khác</label>
+                          <input type="text" placeholder="Ví dụ: Vệ sinh máy lạnh" 
+                             className="w-full border border-slate-100 bg-slate-50 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32]"
+                             onChange={e => {
+                               const current = readings[r.id] || {};
+                               setReadings({...readings, [r.id]: {...current, otherNote: e.target.value}});
+                             }} />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Số tiền (đ)</label>
+                          <input type="number" placeholder="0" 
+                             className="w-full border border-slate-100 bg-slate-50 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32]"
+                             onChange={e => {
+                               const current = readings[r.id] || {};
+                               setReadings({...readings, [r.id]: {...current, otherFees: e.target.value}});
+                             }} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               );
             })}
@@ -131,6 +177,37 @@ export default function InvoicesPage() {
   });
   const invoices = data?.data?.data || [];
   const now = new Date();
+
+  const sortRooms = (a, b) => {
+    const nameA = a.room?.name || '';
+    const nameB = b.room?.name || '';
+    return nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: 'base' });
+  };
+
+  const groupInvoicesByMonth = (invoicesList) => {
+    const groups = {};
+    invoicesList.forEach(inv => {
+      const key = `${inv.year}-${String(inv.month).padStart(2, '0')}`;
+      if (!groups[key]) {
+        groups[key] = {
+          month: inv.month,
+          year: inv.year,
+          invoices: []
+        };
+      }
+      groups[key].invoices.push(inv);
+    });
+    
+    const sortedKeys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+    
+    sortedKeys.forEach(key => {
+      groups[key].invoices.sort(sortRooms);
+    });
+    
+    return sortedKeys.map(key => groups[key]);
+  };
+
+  const groupedInvoices = groupInvoicesByMonth(invoices);
 
   return (
     <div className="space-y-6">
@@ -176,38 +253,73 @@ export default function InvoicesPage() {
           <p className="text-xs text-slate-400 font-semibold mt-1.5 max-w-xs text-center leading-relaxed">Hãy bấm nút "Tạo hàng loạt" ở góc trên để khởi tạo hóa đơn hàng tháng cho các phòng đang thuê.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-[24px] border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.01)] overflow-x-auto overflow-hidden">
-          <table className="w-full min-w-[600px] text-sm">
-            <thead className="bg-[#FCFAF6] border-b border-slate-100">
-              <tr>{['Tháng', 'Phòng', 'Khách thuê', 'Tổng tiền', 'Trạng thái', 'Hành động'].map(h => <th key={h} className="text-left px-5 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs">{h}</th>)}</tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100/80">
-              {invoices.map((inv) => (
-                <tr key={inv.id} data-testid={`invoice-row-${inv.month}-${inv.year}-${inv.room.name.replace(/\s+/g, '-')}`} className="hover:bg-emerald-50/10 transition-colors">
-                  <td className="px-5 py-4 font-bold text-slate-800">T{inv.month}/{inv.year}</td>
-                  <td className="px-5 py-4 font-semibold text-slate-700">{inv.room.name}</td>
-                  <td className="px-5 py-4 font-medium text-slate-500">{inv.tenant.name}</td>
-                  <td className="px-5 py-4 font-extrabold text-[#2E7D32]">{formatCurrency(inv.totalAmount)}</td>
-                  <td className="px-5 py-4">
-                    <span className={`inline-block text-[10px] px-2.5 py-0.5 rounded-full font-bold border ${inv.paid ? 'bg-green-100 text-green-700 bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-orange-100 text-orange-700 bg-rose-50 text-rose-700 border-rose-100'}`}>
-                      {inv.paid ? 'Đã thu' : 'Chưa thu'}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="flex gap-2">
-                      <Link to={`/invoices/${inv.id}`} data-testid={`invoice-view-detail-${inv.id}`} className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-100 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-800 active:scale-[0.98] transition-all duration-200">
-                        <Eye size={13} /> Xem
-                      </Link>
-                      <button onClick={() => { if (confirm('Xóa hóa đơn này?')) deleteInv(inv.id); }}
-                        className="px-3 py-1.5 border border-red-100 rounded-xl text-xs font-bold text-red-600 hover:bg-rose-50/50 active:scale-[0.98] transition-all duration-200">
-                        Xóa
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="space-y-8">
+          {groupedInvoices.map((group) => (
+            <div key={`${group.year}-${group.month}`} className="space-y-3">
+              <h2 className="text-base font-extrabold text-[#2E7D32] bg-[#E8F5E9]/50 border border-emerald-100/30 px-4 py-2 rounded-xl inline-block">
+                🌿 Tháng {group.month}/{group.year}
+              </h2>
+              <div className="bg-white rounded-[24px] border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.01)] overflow-x-auto overflow-hidden">
+                <table className="w-full min-w-full text-sm">
+                  <thead className="bg-[#FCFAF6] border-b border-slate-100">
+                    <tr>
+                      <th className="text-left px-4 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs">Phòng</th>
+                      <th className="text-left px-4 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs hidden sm:table-cell">Khách thuê</th>
+                      <th className="text-left px-4 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs">Tổng tiền</th>
+                      <th className="text-left px-4 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs">Trạng thái</th>
+                      <th className="text-left px-4 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs">Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100/80">
+                    {group.invoices.map((inv) => (
+                      <tr key={inv.id} data-testid={`invoice-row-${inv.month}-${inv.year}-${inv.room.name.replace(/\s+/g, '-')}`} className="hover:bg-emerald-50/10 transition-colors">
+                        <td className="px-4 py-4 font-semibold text-slate-700">
+                          <div>{inv.room.name}</div>
+                          <div className="text-[10px] text-slate-400 sm:hidden mt-0.5">{inv.tenant.name}</div>
+                        </td>
+                        <td className="px-4 py-4 font-medium text-slate-500 hidden sm:table-cell">{inv.tenant.name}</td>
+                        <td className="px-4 py-4 font-extrabold text-[#2E7D32]">{formatCurrency(inv.totalAmount)}</td>
+                        <td className="px-4 py-4">
+                          {inv.paid ? (
+                            <span className="inline-block text-[9px] px-2 py-0.5 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-100">
+                              Đã thu đủ
+                            </span>
+                          ) : inv.paidAmount > 0 ? (
+                            <div className="space-y-0.5">
+                              <span className="inline-block text-[9px] px-2 py-0.5 rounded-full font-bold border bg-amber-50 text-amber-700 border-amber-200">
+                                Thu một phần
+                              </span>
+                              <div className="text-[9px] text-slate-400 font-semibold">
+                                Đã thu: {formatCurrency(inv.paidAmount)}
+                              </div>
+                              <div className="text-[9px] text-rose-600 font-bold">
+                                Còn thiếu: {formatCurrency(inv.totalAmount - inv.paidAmount)}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="inline-block text-[9px] px-2 py-0.5 rounded-full font-bold border bg-rose-50 text-rose-700 border-rose-100">
+                              Chưa thu
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-4">
+                          <div className="flex gap-1.5">
+                            <Link to={`/invoices/${inv.id}`} data-testid={`invoice-view-detail-${inv.id}`} className="flex items-center gap-1 px-2.5 py-1.5 border border-slate-100 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-800 active:scale-[0.98] transition-all duration-200">
+                              <Eye size={13} /> Xem
+                            </Link>
+                            <button onClick={() => { if (confirm('Xóa hóa đơn này?')) deleteInv(inv.id); }}
+                              className="px-2 py-1.5 border border-red-100 rounded-xl text-xs font-bold text-red-600 hover:bg-rose-50/50 active:scale-[0.98] transition-all duration-200">
+                              Xóa
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 

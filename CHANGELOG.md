@@ -6,7 +6,52 @@ All notable changes to the **House Renting App** project will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.5.0] - 2026-07-10
+
+### Added
+- **Room Representative Designation (Star Icon)**:
+  - Added `isRepresentative` field in `Tenant` database model.
+  - Added `PUT /api/tenants/:id/representative` to atomically set a roommate as room representative.
+  - Automatically set the first active tenant of a room as representative.
+  - Used representative tenant in invoice creation (fixing random roommates issue on invoices).
+  - Automatically update the tenant associated with any unpaid invoices of a room when its representative is reassigned, ensuring name updates carry over instantly.
+- **Direct QR Code Display & Image Capture**:
+  - Bypassed checking/embedding static QR `assets/qr_code.png` to avoid distortion; always generates the dynamic Napas VietQR format based on bank settings.
+  - Rendered payment QR code and bank info directly inside the invoice detail page.
+  - Added "Chụp hóa đơn" (Capture Invoice) button which snaps the receipt block using `html-to-image` and copies it as an image blob to clipboard, with an automatic download fallback.
+- **Partial Payments & Carried-Over Debt (Nợ cũ)**:
+  - Replaced the simple "Thu tiền" click confirm with a payment modal dialog allowing the landlord to input the actual amount paid by the tenant.
+  - Automatically queries the last invoice's unpaid balance (totalAmount - paidAmount) for the room, carrying it over to the new invoice total as a "Nợ cũ" charge under `otherFees` and documenting it inside `otherNote`.
+  - Kept the payment collection button visible always (dynamically renamed to "Cập nhật thu tiền" if a payment has been logged) to enable payment adjustments at any time.
+  - Added a "Reset thanh toán" (Reset payment) button inside the payment modal to clear out payment logs and revert the invoice status to unpaid.
+- **Bulk Custom Service Fees**:
+  - Added inputs for `otherFees` (amount) and `otherNote` (description) in the `BulkCreateDialog` list per room, passing them to the backend to generate customized invoices in one click.
+  - Redesigned the Bulk Create input layout into a spacious 3-column grid (responsively scaling to 1 column on mobile) with custom group panels and full-width input controls to prevent number clipping.
+
+### Changed
+- **Google Drive Backup Script (`scripts/backup-to-gdrive.js`)**:
+  - Prioritized Google Service Account authentication over OAuth2, since service accounts are stable and do not expire.
+  - Parsed `GOOGLE_SERVICE_ACCOUNT_KEY` credentials even if OAuth2 tokens are set.
+  - Implemented automatic fallback to OAuth2 if the Service Account is missing/fails, along with friendly troubleshoot steps for `invalid_grant` errors.
+- **Dashboard & Queries Invalidation**:
+  - Sorted the unpaid room lists naturally by room name ascending in `DashboardPage.jsx`.
+  - Added query invalidations for both the general `invoices` list and the specific `invoice` detail page when marking/updating an invoice or updating the roommate representative, syncing UI state instantly across all views.
+- **Tenant Sorting & Avatars**:
+  - Sorted tenants naturally by room number ascending in `TenantsPage.jsx`.
+  - Exchanged character initial avatars with the room name (e.g. "P.101"), linking it directly to the room detail. Removed duplicated small room links beneath names.
+  - Made roommate representative Star icons larger and more visible, and resolved the `/api/tenants/:id/representative` routing match order.
+- **Invoice Grouping & Sorting**:
+  - Grouped invoices by month-year descending (newest month at the top) and sorted invoices in each month by room number ascending.
+  - Made the invoice lists fully responsive: removed the fixed minimum width constraint (`min-w-[600px]`) and hid the duplicated client column on mobile (displaying it as a small subtitle under the room name).
+  - Added support for a third payment status: "Thu một phần" (Partially paid) displaying both the collected amount and remaining debt in lists and details.
+- **Invoice QR Code exposure**:
+  - Rendered a payment setup warning block inside `InvoiceDetailPage.jsx` when QR configuration is missing.
+- **Temporarily Disabled PDF & Notifications**:
+  - Temporarily hid the "PDF Export" and "Send Notification" buttons on the invoice pages per UAT convenience feedback.
+- **Local Dev environment**:
+  - Created `frontend/.env.local` to point requests to local port 5000 automatically.
+
+## [1.4.7] - 2026-07-09
 
 ### Added
 - **Tauri Desktop Integration & CORS Adjustments**:

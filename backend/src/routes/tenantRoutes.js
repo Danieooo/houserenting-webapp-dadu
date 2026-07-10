@@ -3,13 +3,14 @@ const router = express.Router();
 const protect = require('../middlewares/authMiddleware');
 const {
   getTenants, getTenant, createTenant, updateTenant, deleteTenant, moveOutTenant,
-  uploadFile, deleteFile, uploadMiddleware,
+  uploadFile, deleteFile, uploadMiddleware, setRepresentative,
 } = require('../controllers/tenantController');
 
 router.use(protect);
 router.get('/', getTenants);
 router.post('/', createTenant);
 router.get('/:id', getTenant);
+router.put('/:id/representative', setRepresentative);
 router.put('/:id', updateTenant);
 router.put('/:id/move-out', moveOutTenant);
 router.delete('/:id', deleteTenant);

@@ -32,7 +32,7 @@ async function runBackup() {
   const cleanDbUrl = dbUrl.replace(/^"/, '').replace(/"$/, '');
 
   let credentials;
-  if (!isOAuth2 && serviceAccountKey) {
+  if (serviceAccountKey) {
     try {
       credentials = JSON.parse(serviceAccountKey);
     } catch (err) {
@@ -85,28 +85,67 @@ async function runBackup() {
   // Now, upload to Google Drive
   try {
     let auth;
-    if (isOAuth2) {
-      console.log('[GDrive Backup] Authenticating with Google Drive API via OAuth2 (User Account)...');
-      const oauth2Client = new google.auth.OAuth2(clientId, clientSecret);
-      oauth2Client.setCredentials({ refresh_token: refreshToken });
-      auth = oauth2Client;
-    } else {
-      console.log('[GDrive Backup] Authenticating with Google Drive API via Service Account...');
-      // Clean and fix private key newlines in case it was escaped in GitHub Secrets
-      const privateKey = credentials.private_key.replace(/\\n/g, '\n');
-      auth = new google.auth.GoogleAuth({
-        credentials: {
-          client_email: credentials.client_email,
-          private_key: privateKey,
-        },
-        scopes: [
-          'https://www.googleapis.com/auth/drive.file',
-          'https://www.googleapis.com/auth/drive'
-        ],
-      });
+    let drive;
+    let authSuccess = false;
+
+    // Prioritize Service Account as it is the most stable method for background cron tasks
+    if (serviceAccountKey) {
+      try {
+        console.log('[GDrive Backup] Authenticating with Google Drive API via Service Account...');
+        const privateKey = credentials.private_key.replace(/\\n/g, '\n');
+        auth = new google.auth.GoogleAuth({
+          credentials: {
+            client_email: credentials.client_email,
+            private_key: privateKey,
+          },
+          scopes: [
+            'https://www.googleapis.com/auth/drive.file',
+            'https://www.googleapis.com/auth/drive'
+          ],
+        });
+        drive = google.drive({ version: 'v3', auth });
+        // Verify authentication works
+        await drive.about.get({ fields: 'user' });
+        authSuccess = true;
+        console.log('[GDrive Backup] Service Account authentication verified successfully!');
+      } catch (err) {
+        console.warn('[GDrive Backup] ⚠️ Service Account authentication failed:', err.message);
+      }
     }
 
-    const drive = google.drive({ version: 'v3', auth });
+    // Fallback to OAuth2 if Service Account key was not configured or failed
+    if (!authSuccess && isOAuth2) {
+      try {
+        console.log('[GDrive Backup] Authenticating with Google Drive API via OAuth2 (User Account)...');
+        const oauth2Client = new google.auth.OAuth2(clientId, clientSecret);
+        oauth2Client.setCredentials({ refresh_token: refreshToken });
+        // Force token check/refresh
+        await oauth2Client.getAccessToken();
+        auth = oauth2Client;
+        drive = google.drive({ version: 'v3', auth });
+        await drive.about.get({ fields: 'user' });
+        authSuccess = true;
+        console.log('[GDrive Backup] OAuth2 authentication verified successfully!');
+      } catch (err) {
+        console.error('[GDrive Backup] ❌ OAuth2 authentication failed:', err.message);
+        if (err.message.includes('invalid_grant')) {
+          console.error('\n======================================================');
+          console.error('⚠️ GOOGLE DRIVE AUTHENTICATION ERROR:');
+          console.error('The OAuth2 Refresh Token has expired or is invalid (invalid_grant).');
+          console.error('To resolve this, you can either:');
+          console.error('1. Update the GOOGLE_REFRESH_TOKEN secret in GitHub repository settings.');
+          console.error('2. (RECOMMENDED) Configure a Google Cloud Service Account:');
+          console.error('   Create a Service Account, generate a JSON Key, and save it in the');
+          console.error('   GOOGLE_SERVICE_ACCOUNT_KEY secret. Service accounts never expire!');
+          console.error('======================================================\n');
+        }
+        throw err;
+      }
+    }
+
+    if (!authSuccess) {
+      throw new Error('No valid authentication credentials succeeded.');
+    }
 
     const todayStr = new Date().toISOString().split('T')[0];
     const fileName = `house-renting-backup-${todayStr}.json`;

@@ -72,6 +72,11 @@ exports.createTenant = async (req, res, next) => {
     }
 
     const contactPayload = getTenantContactPayloadOrThrow(phone, zaloContact);
+    const activeTenantsCount = await prisma.tenant.count({
+      where: { roomId: Number(roomId), active: true },
+    });
+    const isRepresentative = activeTenantsCount === 0;
+
     const tenant = await prisma.tenant.create({
       data: {
         name,
@@ -81,6 +86,7 @@ exports.createTenant = async (req, res, next) => {
         moveInDate: new Date(moveInDate),
         moveOutDate: moveOutDate ? new Date(moveOutDate) : null,
         deposit: deposit ? Number(deposit) : 0,
+        isRepresentative,
       },
     });
     await prisma.room.update({ where: { id: Number(roomId) }, data: { status: 'OCCUPIED' } });
@@ -180,5 +186,34 @@ exports.deleteFile = async (req, res, next) => {
 
     await prisma.tenantFile.delete({ where: { id: file.id } });
     res.json({ success: true, message: 'Đã xóa file' });
+  } catch (err) { next(err); }
+};
+
+exports.setRepresentative = async (req, res, next) => {
+  try {
+    const tenant = await prisma.tenant.findFirst({
+      where: { id: Number(req.params.id), room: { userId: req.user.id } },
+    });
+    if (!tenant) return res.status(404).json({ success: false, message: 'Khách thuê không tồn tại', code: 'TENANT_NOT_FOUND' });
+    if (!tenant.active) {
+      return res.status(400).json({ success: false, message: 'Không thể thiết lập người đại diện cho khách đã rời đi', code: 'TENANT_INACTIVE' });
+    }
+
+    await prisma.$transaction([
+      prisma.tenant.updateMany({
+        where: { roomId: tenant.roomId, active: true },
+        data: { isRepresentative: false },
+      }),
+      prisma.tenant.update({
+        where: { id: tenant.id },
+        data: { isRepresentative: true },
+      }),
+      prisma.invoice.updateMany({
+        where: { roomId: tenant.roomId, paid: false },
+        data: { tenantId: tenant.id },
+      }),
+    ]);
+
+    res.json({ success: true, message: 'Đã thiết lập khách thuê đại diện' });
   } catch (err) { next(err); }
 };

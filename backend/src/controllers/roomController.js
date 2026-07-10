@@ -5,7 +5,7 @@ exports.getRooms = async (req, res, next) => {
     const rooms = await prisma.room.findMany({
       where: { userId: req.user.id },
       include: {
-        tenants: { where: { active: true }, select: { id: true, name: true, phone: true } },
+        tenants: { where: { active: true }, select: { id: true, name: true, phone: true, isRepresentative: true } },
         invoices: { orderBy: [{ year: 'desc' }, { month: 'desc' }], take: 1, select: { electricityNow: true, waterNow: true } },
         _count: { select: { invoices: true } },
       },

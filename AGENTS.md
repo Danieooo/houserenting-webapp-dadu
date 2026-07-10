@@ -126,7 +126,21 @@ Dá»± Ã¡n hiá»‡n táº¡i Ä‘Æ°á»£c quáº£n lÃ½ nghiÃªm ng�
 
 ## 5. System Status & Milestone Progress (Trang thai he thong & Tien do)
 
-Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.4.7`):
+Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.5.0`):
+*   **Patch 1.5.0: UAT Feedback Adjustments & Room Representative**:
+    - Bổ sung trường `isRepresentative` vào Tenant model và cập nhật Prisma client.
+    - Cập nhật backend hỗ trợ thiết lập khách thuê đại diện cho từng phòng, và tự động chọn khách đại diện khi tạo hóa đơn (bulk tạo hóa đơn). Tự động cập nhật khách đại diện vào các hóa đơn chưa thanh toán của phòng khi đổi người đại diện.
+    - Cập nhật trang danh sách Khách thuê: sắp xếp theo thứ tự phòng tăng dần (natural sorting), hiển thị tên phòng trực tiếp trong avatar, và hiển thị icon ngôi sao đại diện. Thiết kế lại icon ngôi sao lớn hơn và rõ ràng hơn.
+    - Cập nhật trang chi tiết Phòng: hiển thị ngôi sao đại diện cạnh tên khách thuê, cho phép click để đổi đại diện phòng.
+    - Cập nhật trang Hóa đơn: gom nhóm hóa đơn theo tháng (mới nhất ở trên), sắp xếp hóa đơn trong tháng theo phòng tăng dần; cho phép nhập tên và số tiền phí dịch vụ khác cho từng phòng khi tạo hóa đơn hàng loạt.
+    - Thiết kế lại layout của bảng hóa đơn và dialog Tạo hàng loạt để tối ưu hóa hiển thị trên di động, tránh tràn viền hay khuất chữ.
+    - Cập nhật trang chi tiết Hóa đơn: tạm tắt tính năng tải PDF và gửi thông báo; loại bỏ nhúng ảnh QR tĩnh Techcombank để tránh móp méo, luôn tự động tạo mã QR động VietQR chuyển khoản dựa trên thiết lập trong Cài đặt; bổ sung tính năng "Chụp hóa đơn" giúp copy ảnh hóa đơn dạng thẻ vào clipboard để gửi nhanh qua chat.
+    - Phát triển hộp thoại Thu tiền (Pay Modal) cho phép nhập số tiền thực tế khách trả: lưu vết số tiền đã trả (lũy kế), và tự động cộng dồn số tiền còn thiếu (nợ cũ) vào hóa đơn tháng sau của phòng đó. Cập nhật trạng thái "Thu một phần" và hiển thị rõ số tiền đã thu cùng số tiền còn thiếu ra giao diện danh sách hóa đơn và chi tiết hóa đơn.
+    - Giữ nút Thu tiền luôn hiển thị (chuyển thành "Cập nhật thu tiền") và bổ sung tuỳ chọn "Reset thanh toán" bên trong hộp thoại để cho phép chủ trọ chỉnh sửa/hoàn tác (revert) giao dịch về trạng thái Chưa thu bất cứ lúc nào.
+    - Cập nhật trang Tổng quan (Dashboard): sắp xếp danh sách phòng chưa thu tiền theo thứ tự phòng tăng dần.
+    - Cập nhật cơ chế invalidation của React Query: tự động xóa cache danh sách hóa đơn và chi tiết hóa đơn khi có cập nhật thanh toán chi tiết hoặc thay đổi khách thuê đại diện, giải quyết lỗi không cập nhật trạng thái khi quay lại (back) hoặc xem chi tiết.
+    - Cải tiến script sao lưu tự động `scripts/backup-to-gdrive.js`: ưu tiên xác thực qua Service Account ổn định hơn, tự động fallback sang OAuth2 và in hướng dẫn sửa lỗi khi bị hết hạn token (`invalid_grant`).
+    - Tạo file cấu hình `frontend/.env.local` hướng API về local backend phục vụ kiểm thử thủ công không bị lỗi CORS hay lệch router.
 *   **Patch 1.4.7: Tauri Desktop Integration & CORS Adjustments**:
     - Khoi tao va cau hinh thanh cong Tauri v2 trong thu muc `frontend/` voi title `Quan Ly Nha Tro Dadu` va identifier `com.houserenting.app`.
     - Them cac command scripts `"tauri"`, `"tauri:dev"`, va `"tauri:build"` vao `frontend/package.json` kem theo devDependency `@tauri-apps/cli`.

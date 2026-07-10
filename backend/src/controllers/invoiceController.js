@@ -1,5 +1,40 @@
 const prisma = require('../config/db');
 const { calculateTotal } = require('../services/invoiceService');
+const { parsePaymentInfo, buildVietQRString } = require('./pdfController');
+const QRCode = require('qrcode');
+const fs = require('fs');
+const path = require('path');
+
+const getInvoiceQrCodeUrl = async (invoice, settings) => {
+
+  const qrPayload = settings?.paymentInfo?.trim();
+  if (qrPayload) {
+    let finalQrPayload = qrPayload;
+    try {
+      const parsed = parsePaymentInfo(qrPayload);
+      if (parsed) {
+        if (parsed.isRawVietQR) {
+          finalQrPayload = parsed.rawString;
+        } else {
+          const memo = `PHONG ${invoice.room.name.toUpperCase()} TT TIEN NHA T${invoice.month}`;
+          const merchantName = settings.shopName || 'HOUSE RENTING';
+          finalQrPayload = buildVietQRString(parsed.bankBin, parsed.accountNumber, invoice.totalAmount, memo, merchantName);
+        }
+      }
+    } catch (err) {
+      console.error('[QR URL] Error parsing dynamic QR payload:', err);
+    }
+
+    try {
+      const dataUrl = await QRCode.toDataURL(finalQrPayload, { margin: 1, width: 250 });
+      return dataUrl;
+    } catch (err) {
+      console.error('[QR URL] Error generating dynamic QR image:', err);
+    }
+  }
+
+  return null;
+};
 
 exports.getInvoices = async (req, res, next) => {
   try {
@@ -33,7 +68,9 @@ exports.getInvoice = async (req, res, next) => {
       },
     });
     if (!invoice) return res.status(404).json({ success: false, message: 'Hóa đơn không tồn tại', code: 'NOT_FOUND' });
-    res.json({ success: true, data: invoice });
+    
+    const qrCodeDataUrl = await getInvoiceQrCodeUrl(invoice, invoice.user.settings);
+    res.json({ success: true, data: { ...invoice, qrCodeDataUrl } });
   } catch (err) { next(err); }
 };
 
@@ -56,6 +93,20 @@ exports.createInvoice = async (req, res, next) => {
     const start = periodStart ? new Date(periodStart) : new Date(year, month - 1, 1);
     const end = periodEnd ? new Date(periodEnd) : new Date(year, month, 0);
 
+    // Tính toán nợ cũ gối đầu từ tháng trước (nếu có)
+    const lastInvoice = await prisma.invoice.findFirst({
+      where: { roomId: room.id },
+      orderBy: [{ year: 'desc' }, { month: 'desc' }],
+    });
+    const unpaidBalance = lastInvoice && !lastInvoice.paid
+      ? (lastInvoice.totalAmount - (lastInvoice.paidAmount || 0))
+      : 0;
+
+    const finalOtherFees = Number(otherFees || 0) + unpaidBalance;
+    const finalOtherNote = unpaidBalance > 0
+      ? (otherNote ? `${otherNote} (Nợ cũ: +${unpaidBalance})` : `Nợ cũ: +${unpaidBalance}`)
+      : (otherNote || null);
+
     const totalAmount = calculateTotal({
       baseRent: room.baseRent,
       electricityPrev: Number(electricityPrev),
@@ -65,7 +116,7 @@ exports.createInvoice = async (req, res, next) => {
       waterNow: Number(waterNow),
       waterPrice: room.waterPrice,
       garbageFee: room.garbageFee,
-      otherFees: Number(otherFees),
+      otherFees: finalOtherFees,
       periodStart: start,
       periodEnd: end,
     });
@@ -85,8 +136,8 @@ exports.createInvoice = async (req, res, next) => {
         waterNow: Number(waterNow),
         waterPrice: room.waterPrice,
         garbageFee: room.garbageFee,
-        otherFees: Number(otherFees),
-        otherNote: otherNote || null,
+        otherFees: finalOtherFees,
+        otherNote: finalOtherNote,
         periodStart: start,
         periodEnd: end,
         totalAmount,
@@ -121,7 +172,7 @@ exports.bulkCreateInvoices = async (req, res, next) => {
     const skipped = [];
 
     for (const room of rooms) {
-      const tenant = room.tenants[0];
+      const tenant = room.tenants.find(t => t.isRepresentative) || room.tenants[0];
       if (!tenant) continue;
 
       // Tự động điền electricityPrev từ hóa đơn tháng trước
@@ -143,12 +194,25 @@ exports.bulkCreateInvoices = async (req, res, next) => {
       const wNowStr = roomReadings.waterNow;
       const ePrevStr = roomReadings.electricityPrev;
       const wPrevStr = roomReadings.waterPrev;
+      const otherFeesVal = roomReadings.otherFees;
+      const otherNoteVal = roomReadings.otherNote;
 
       const electricityPrev = (ePrevStr !== undefined && ePrevStr !== '') ? Number(ePrevStr) : dbElectricityPrev;
       const waterPrev = (wPrevStr !== undefined && wPrevStr !== '') ? Number(wPrevStr) : dbWaterPrev;
 
       const electricityNow = (eNowStr !== undefined && eNowStr !== '') ? Number(eNowStr) : electricityPrev;
       const waterNow = (wNowStr !== undefined && wNowStr !== '') ? Number(wNowStr) : waterPrev;
+
+      // Tính toán nợ cũ gối đầu (nếu có)
+      const unpaidBalance = lastInvoice && !lastInvoice.paid
+        ? (lastInvoice.totalAmount - (lastInvoice.paidAmount || 0))
+        : 0;
+
+      const inputOtherFees = (otherFeesVal !== undefined && otherFeesVal !== '') ? Number(otherFeesVal) : 0;
+      const otherFees = inputOtherFees + unpaidBalance;
+      const otherNote = unpaidBalance > 0
+        ? (otherNoteVal ? `${otherNoteVal} (Nợ cũ: +${unpaidBalance})` : `Nợ cũ: +${unpaidBalance}`)
+        : (otherNoteVal || null);
 
       const totalAmount = calculateTotal({
         baseRent: room.baseRent,
@@ -159,7 +223,7 @@ exports.bulkCreateInvoices = async (req, res, next) => {
         waterNow,
         waterPrice: room.waterPrice,
         garbageFee: room.garbageFee,
-        otherFees: 0,
+        otherFees,
         periodStart,
         periodEnd,
       });
@@ -179,7 +243,8 @@ exports.bulkCreateInvoices = async (req, res, next) => {
           waterNow,
           waterPrice: room.waterPrice,
           garbageFee: room.garbageFee,
-          otherFees: 0,
+          otherFees,
+          otherNote,
           periodStart,
           periodEnd,
           totalAmount,
@@ -255,11 +320,17 @@ exports.markPaid = async (req, res, next) => {
   try {
     const invoice = await prisma.invoice.findFirst({ where: { id: Number(req.params.id), userId: req.user.id } });
     if (!invoice) return res.status(404).json({ success: false, message: 'Hóa đơn không tồn tại', code: 'NOT_FOUND' });
+    
     const { paidAmount } = req.body;
-    const amount = paidAmount ? Number(paidAmount) : invoice.totalAmount;
+    const amount = paidAmount !== undefined ? Number(paidAmount) : invoice.totalAmount;
+    
     const updated = await prisma.invoice.update({
       where: { id: invoice.id },
-      data: { paid: amount >= invoice.totalAmount, paidDate: new Date(), paidAmount: amount },
+      data: {
+        paid: amount >= invoice.totalAmount,
+        paidDate: amount > 0 ? new Date() : null,
+        paidAmount: amount > 0 ? amount : null,
+      },
     });
     res.json({ success: true, data: updated });
   } catch (err) { next(err); }

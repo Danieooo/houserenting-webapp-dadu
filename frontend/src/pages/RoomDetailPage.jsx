@@ -1,15 +1,31 @@
 import { useParams, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { getRoomApi } from '../services/api';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getRoomApi, setTenantRepresentativeApi } from '../services/api';
 import { formatCurrency, formatDate, ROOM_STATUS_LABELS } from '../lib/utils';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft, FileText, Star } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { SkeletonDetail } from '../components/Skeleton';
 
 export default function RoomDetailPage() {
   const { id } = useParams();
+  const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['room', id], queryFn: () => getRoomApi(id) });
   const room = data?.data?.data;
+
+  const { mutate: setRepresentative } = useMutation({
+    mutationFn: setTenantRepresentativeApi,
+    onSuccess: async () => {
+      toast.success('Đã cập nhật người đại diện phòng');
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['room', id] }),
+        qc.invalidateQueries({ queryKey: ['rooms'] }),
+        qc.invalidateQueries({ queryKey: ['invoices'] }),
+        qc.invalidateQueries({ queryKey: ['invoice'] }),
+      ]);
+    },
+    onError: (e) => toast.error(e.response?.data?.message || 'Lỗi thiết lập người đại diện'),
+  });
 
   if (isLoading) return <SkeletonDetail />;
   if (!room) return <p className="text-muted-foreground">Không tìm thấy phòng.</p>;
@@ -63,11 +79,23 @@ export default function RoomDetailPage() {
             ) : (
               <div className="space-y-2">
                 {room.tenants?.map((t) => (
-                  <Link key={t.id} to={`/tenants/${t.id}`} className="block p-4 rounded-xl border border-slate-100 hover:border-emerald-100 hover:bg-emerald-50/10 active:scale-[0.98] transition-all duration-200">
-                    <p className="font-bold text-slate-800 text-sm">{t.name}</p>
-                    <p className="text-xs text-slate-400 mt-1">📞 {t.phone || 'Chưa có số điện thoại'}</p>
-                    <p className="text-xs text-slate-400 mt-1">Zalo: {t.zaloContact || 'Chưa có liên hệ Zalo'}</p>
-                  </Link>
+                  <div key={t.id} className="p-4 rounded-xl border border-slate-100 flex items-center justify-between hover:border-emerald-100 hover:bg-emerald-50/10 transition-all duration-200">
+                    <Link to={`/tenants/${t.id}`} className="flex-1 active:scale-[0.99] transition-all">
+                      <p className="font-bold text-slate-800 text-sm">{t.name}</p>
+                      <p className="text-xs text-slate-400 mt-1">📞 {t.phone || 'Chưa có số điện thoại'}</p>
+                      <p className="text-xs text-slate-400 mt-1">Zalo: {t.zaloContact || 'Chưa có liên hệ Zalo'}</p>
+                    </Link>
+                    <button
+                      onClick={() => setRepresentative(t.id)}
+                      className="text-amber-400 hover:text-amber-500 transition-colors p-2 rounded-lg"
+                      title={t.isRepresentative ? "Đại diện phòng" : "Chọn làm đại diện phòng"}
+                    >
+                      <Star
+                        size={20}
+                        className={t.isRepresentative ? "fill-amber-400 text-amber-400" : "text-slate-300 hover:text-amber-500"}
+                      />
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
