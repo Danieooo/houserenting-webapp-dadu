@@ -140,6 +140,8 @@ Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.5.0
     - Cập nhật trang Tổng quan (Dashboard): sắp xếp danh sách phòng chưa thu tiền theo thứ tự phòng tăng dần.
     - Cập nhật cơ chế invalidation của React Query: tự động xóa cache danh sách hóa đơn và chi tiết hóa đơn khi có cập nhật thanh toán chi tiết hoặc thay đổi khách thuê đại diện, giải quyết lỗi không cập nhật trạng thái khi quay lại (back) hoặc xem chi tiết.
     - Cải tiến script sao lưu tự động `scripts/backup-to-gdrive.js`: ưu tiên xác thực qua Service Account ổn định hơn, tự động fallback sang OAuth2 và in hướng dẫn sửa lỗi khi bị hết hạn token (`invalid_grant`).
+    - Khắc phục lỗi khựng cuộn trang trên di động bằng cách thêm `-webkit-overflow-scrolling: touch` toàn cục và chuyển sang dùng dynamic viewport height (`h-[100dvh]`).
+    - Khắc phục lỗi chụp hóa đơn trên một số dòng di động không hỗ trợ clipboard bằng cách tự động tải file ảnh về máy nếu gọi API ghi clipboard thất bại.
     - Tạo file cấu hình `frontend/.env.local` hướng API về local backend phục vụ kiểm thử thủ công không bị lỗi CORS hay lệch router.
 *   **Patch 1.4.7: Tauri Desktop Integration & CORS Adjustments**:
     - Khoi tao va cau hinh thanh cong Tauri v2 trong thu muc `frontend/` voi title `Quan Ly Nha Tro Dadu` va identifier `com.houserenting.app`.

@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dashboard & Queries Invalidation**:
   - Sorted the unpaid room lists naturally by room name ascending in `DashboardPage.jsx`.
   - Added query invalidations for both the general `invoices` list and the specific `invoice` detail page when marking/updating an invoice or updating the roommate representative, syncing UI state instantly across all views.
+- **Mobile Scrolling & Clipboard Fallback**:
+  - Fixed nested scroll inertia freezing issue on mobile platforms (Safari/Chrome on iOS/Android) by adding `-webkit-overflow-scrolling: touch` globally and adopting `h-[100dvh]` on layout wrappers.
+  - Wrapped `navigator.clipboard.write` inside `handleCapture` in a try-catch block to gracefully fall back to auto-downloading the invoice image if mobile browsers restrict clipboard copying.
 - **Tenant Sorting & Avatars**:
   - Sorted tenants naturally by room number ascending in `TenantsPage.jsx`.
   - Exchanged character initial avatars with the room name (e.g. "P.101"), linking it directly to the room detail. Removed duplicated small room links beneath names.

@@ -263,23 +263,23 @@ export default function InvoicesPage() {
                 <table className="w-full min-w-full text-sm">
                   <thead className="bg-[#FCFAF6] border-b border-slate-100">
                     <tr>
-                      <th className="text-left px-4 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs">Phòng</th>
-                      <th className="text-left px-4 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs hidden sm:table-cell">Khách thuê</th>
-                      <th className="text-left px-4 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs">Tổng tiền</th>
-                      <th className="text-left px-4 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs">Trạng thái</th>
-                      <th className="text-left px-4 py-4 font-bold text-slate-500 uppercase tracking-wider text-xs">Hành động</th>
+                      <th className="text-left px-2.5 py-3 sm:px-4 sm:py-4 font-bold text-slate-500 uppercase tracking-wider text-[11px] sm:text-xs">Phòng</th>
+                      <th className="text-left px-2.5 py-3 sm:px-4 sm:py-4 font-bold text-slate-500 uppercase tracking-wider text-[11px] sm:text-xs hidden sm:table-cell">Khách thuê</th>
+                      <th className="text-left px-2.5 py-3 sm:px-4 sm:py-4 font-bold text-slate-500 uppercase tracking-wider text-[11px] sm:text-xs">Tổng tiền</th>
+                      <th className="text-left px-2.5 py-3 sm:px-4 sm:py-4 font-bold text-slate-500 uppercase tracking-wider text-[11px] sm:text-xs">Trạng thái</th>
+                      <th className="text-left px-2.5 py-3 sm:px-4 sm:py-4 font-bold text-slate-500 uppercase tracking-wider text-[11px] sm:text-xs">Hành động</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100/80">
                     {group.invoices.map((inv) => (
                       <tr key={inv.id} data-testid={`invoice-row-${inv.month}-${inv.year}-${inv.room.name.replace(/\s+/g, '-')}`} className="hover:bg-emerald-50/10 transition-colors">
-                        <td className="px-4 py-4 font-semibold text-slate-700">
+                        <td className="px-2.5 py-3 sm:px-4 sm:py-4 font-semibold text-slate-700">
                           <div>{inv.room.name}</div>
                           <div className="text-[10px] text-slate-400 sm:hidden mt-0.5">{inv.tenant.name}</div>
                         </td>
-                        <td className="px-4 py-4 font-medium text-slate-500 hidden sm:table-cell">{inv.tenant.name}</td>
-                        <td className="px-4 py-4 font-extrabold text-[#2E7D32]">{formatCurrency(inv.totalAmount)}</td>
-                        <td className="px-4 py-4">
+                        <td className="px-2.5 py-3 sm:px-4 sm:py-4 font-medium text-slate-500 hidden sm:table-cell">{inv.tenant.name}</td>
+                        <td className="px-2.5 py-3 sm:px-4 sm:py-4 font-extrabold text-[#2E7D32]">{formatCurrency(inv.totalAmount)}</td>
+                        <td className="px-2.5 py-3 sm:px-4 sm:py-4">
                           {inv.paid ? (
                             <span className="inline-block text-[9px] px-2 py-0.5 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-100">
                               Đã thu đủ
@@ -302,14 +302,14 @@ export default function InvoicesPage() {
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-4">
-                          <div className="flex gap-1.5">
-                            <Link to={`/invoices/${inv.id}`} data-testid={`invoice-view-detail-${inv.id}`} className="flex items-center gap-1 px-2.5 py-1.5 border border-slate-100 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-800 active:scale-[0.98] transition-all duration-200">
-                              <Eye size={13} /> Xem
+                        <td className="px-2.5 py-3 sm:px-4 sm:py-4">
+                          <div className="flex gap-1">
+                            <Link to={`/invoices/${inv.id}`} data-testid={`invoice-view-detail-${inv.id}`} className="flex items-center gap-1 px-2 py-1.5 sm:px-2.5 sm:py-1.5 border border-slate-100 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-800 active:scale-[0.98] transition-all duration-200">
+                              <Eye size={13} /> <span className="hidden sm:inline">Xem</span>
                             </Link>
                             <button onClick={() => { if (confirm('Xóa hóa đơn này?')) deleteInv(inv.id); }}
-                              className="px-2 py-1.5 border border-red-100 rounded-xl text-xs font-bold text-red-600 hover:bg-rose-50/50 active:scale-[0.98] transition-all duration-200">
-                              Xóa
+                              className="px-2 py-1.5 sm:px-2.5 sm:py-1.5 border border-red-100 rounded-xl text-xs font-bold text-red-600 hover:bg-rose-50/50 active:scale-[0.98] transition-all duration-200 flex items-center gap-1">
+                              <Trash2 size={13} /> <span className="hidden sm:inline">Xóa</span>
                             </button>
                           </div>
                         </td>
