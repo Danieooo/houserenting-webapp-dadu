@@ -123,7 +123,10 @@ Hệ thống được thiết kế với triết lý **Product-Grade** (Chất l
 #### Tiêu chí nghiệm thu (Acceptance Criteria)
 1. **Hệ thống Sao lưu tự động lên Google Drive**:
    - Hệ thống PHẢI thiết lập kịch bản **GitHub Actions** tự động chạy vào lúc 2:00 AM giờ Việt Nam (`19:00 UTC`) hàng ngày.
-   - Kịch bản PHẢI sử dụng `pg_dump` để xuất bản sao lưu đầy đủ cơ sở dữ liệu Neon PostgreSQL và tự động tải lên thư mục Google Drive của chủ trọ thông qua Google API Service Account.
+   - Kịch bản PHẢI đọc toàn bộ các bảng nghiệp vụ trong schema `public` của Neon PostgreSQL và đóng gói dữ liệu thành một tệp JSON có timestamp trước khi tải lên Google Drive.
+   - Khi đích là Google Drive cá nhân, kịch bản PHẢI ưu tiên OAuth2 user authorization với `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` và `GOOGLE_REFRESH_TOKEN` để file sử dụng quota của tài khoản chủ trọ.
+   - Google Service Account CHỈ ĐƯỢC sử dụng khi OAuth2 không được cấu hình và thư mục đích thuộc Google Shared Drive mà Service Account có quyền ghi; không được coi việc gọi API metadata thành công là bằng chứng Service Account có khả năng sở hữu file trong My Drive.
+   - Kịch bản PHẢI có kiểm thử hồi quy cho thứ tự lựa chọn OAuth2/Service Account và PHẢI báo lỗi hướng dẫn làm mới OAuth2 refresh token khi gặp `invalid_grant`.
 2. **Giao diện Gửi thông báo nhắc nợ hóa đơn**:
    - Trong trang chi tiết hóa đơn, hệ thống PHẢI cung cấp nút **"Gửi thông báo"**.
    - Khi nhấn nút, hệ thống PHẢI hiển thị hộp thoại xem trước (Modal Preview) nội dung tin nhắn được biên soạn tự động rất trực quan chứa đầy đủ thông tin: tên nhà trọ, số phòng, khách thuê, chỉ số điện/nước cũ và mới, tổng số tiền, và hướng dẫn thanh toán. Modal này PHẢI đồng thời hiển thị thông tin liên hệ sẵn có của khách thuê (`phone`, `zaloContact`) để chủ trọ chọn đúng kênh liên lạc.

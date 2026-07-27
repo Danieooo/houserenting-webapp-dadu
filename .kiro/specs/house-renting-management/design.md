@@ -346,18 +346,24 @@ sequenceDiagram
     participant GD as Google Drive API
     
     GH->>GH: Kích hoạt lúc 2:00 AM ICT (định kỳ)
-    GH->>GH: Cài đặt postgresql-client & googleapis
-    GH->>Neon: Chạy pg_dump bằng DATABASE_URL bí mật
-    Neon-->>GH: Trả về file SQL kết quả dump (backup.sql)
-    GH->>GD: Xác thực JWT qua GOOGLE_SERVICE_ACCOUNT_KEY
-    GH->>GD: Gửi file backup.sql đến GOOGLE_DRIVE_FOLDER_ID
+    GH->>GH: Cài đặt pg & googleapis
+    GH->>Neon: Đọc các bảng nghiệp vụ bằng DATABASE_URL bí mật
+    Neon-->>GH: Trả về dữ liệu để đóng gói JSON có timestamp
+    alt Có đủ OAuth2 secrets
+        GH->>GD: Xác thực OAuth2 thay mặt tài khoản chủ trọ
+    else Không có OAuth2 secrets
+        GH->>GD: Xác thực Service Account cho Shared Drive
+    end
+    GH->>GD: Gửi file JSON đến GOOGLE_DRIVE_FOLDER_ID
     GD-->>GH: Xác nhận tải lên thành công (ID file mới)
 ```
 
 - **Lợi ích**:
   - Không gây tốn RAM/CPU trên Render Backend Free-tier.
-  - File backup ở dạng SQL thô dễ dàng khôi phục trên bất cứ hệ thống PostgreSQL nào.
-  - Sử dụng cơ chế key JSON bảo mật tuyệt đối của Google Service Account.
+  - File JSON giữ nguyên dữ liệu của từng bảng và có thể đối soát độc lập với ứng dụng.
+  - OAuth2 là phương thức mặc định cho My Drive cá nhân để file sử dụng quota của tài khoản chủ trọ.
+  - Service Account vẫn được hỗ trợ cho Google Shared Drive, nơi Service Account được cấp quyền ghi.
+  - Bước chọn phương thức xác thực được tách thành hàm thuần để kiểm thử; việc kiểm tra metadata không được dùng thay cho kiểm tra khả năng tải file.
 
 ### 2. Bộ truyền thông nhắc nợ Hóa đơn (Smart Notifications)
 
