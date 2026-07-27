@@ -132,6 +132,7 @@ Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.5.2
     - Chỉ sử dụng Google Service Account khi OAuth2 không được cấu hình; nhánh này dành cho thư mục thuộc Google Shared Drive mà Service Account có quyền ghi.
     - Tách chính sách lựa chọn xác thực thành helper thuần `scripts/backup-auth.js` và bổ sung unit test Node.js kiểm tra OAuth2 luôn thắng khi cả hai bộ credentials cùng tồn tại.
     - Bổ sung test gate vào `.github/workflows/daily-backup.yml` trước bước đọc database/upload, đồng thời sửa hướng dẫn lỗi `invalid_grant` và lỗi Service Account không có storage quota theo đúng loại Drive.
+    - Bổ sung liên kết website production đã xác minh vào đầu `README.md`, giúp người xem mở trực tiếp ứng dụng Vercel từ trang GitHub.
 *   **Patch 1.5.1: macOS Development Support**:
     - Thêm tập lệnh `start-local.sh` hỗ trợ môi trường macOS/Linux để tự khởi chạy backend và frontend đồng thời, kiểm tra dependency, cài đặt node_modules và tự sinh Prisma Client.
 *   **Patch 1.5.0: UAT Feedback Adjustments & Room Representative**:

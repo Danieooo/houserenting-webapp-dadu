@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Added the dependency-free `scripts/backup-auth.js` selector and `scripts/backup-auth.test.js` regression coverage using Node's built-in test runner.
 - Added a GitHub Actions test gate that validates authentication precedence before database extraction and upload.
+- Added the verified production website URL to the top of `README.md` so visitors can open the deployed Vercel application directly from GitHub.
 
 ### Verified
 - `node --test scripts/backup-auth.test.js` passes all three authentication-selection cases.

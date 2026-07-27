@@ -1,5 +1,7 @@
 # 🌿 House Renting App (Botanic Floria Premium)
 
+🌐 **Live website:** [houserenting-webapp-dadu.vercel.app](https://houserenting-webapp-dadu.vercel.app)
+
 > Ứng dụng quản lý nhà trọ tối ưu và tự động hóa vận hành toàn diện dành cho chủ nhà trọ quy mô vừa và nhỏ (5 - 20 phòng), chạy hoàn toàn miễn phí trên nền tảng đám mây (Cloud Serverless).
 
 Ứng dụng được thiết kế theo triết lý **Product-Grade** chất lượng thương mại, khoác lên mình giao diện nghệ thuật tự nhiên **Botanic Floria UI** sang trọng, mượt mà và trực quan, giúp giải phóng hoàn toàn sức lao động thủ công của chủ trọ trong việc đối soát dữ liệu và tính tiền hàng tháng.
