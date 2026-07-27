@@ -43,7 +43,7 @@
 - Consumes: raw optional strings `clientId`, `clientSecret`, `refreshToken`, and `serviceAccountKey`.
 - Produces: `selectAuthMethod(credentials): 'oauth2' | 'service-account' | null`.
 
-- [ ] **Step 1: Write the failing selector test**
+- [x] **Step 1: Write the failing selector test**
 
 ```js
 const test = require('node:test');
@@ -78,7 +78,7 @@ test('returns no method when no complete credential method exists', () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and verify RED**
+- [x] **Step 2: Run the test and verify RED**
 
 Run:
 
@@ -88,7 +88,7 @@ node --test scripts/backup-auth.test.js
 
 Expected: FAIL because `./backup-auth` does not exist.
 
-- [ ] **Step 3: Implement the minimal selector**
+- [x] **Step 3: Implement the minimal selector**
 
 ```js
 function selectAuthMethod({
@@ -111,7 +111,7 @@ function selectAuthMethod({
 module.exports = { selectAuthMethod };
 ```
 
-- [ ] **Step 4: Run the test and verify GREEN**
+- [x] **Step 4: Run the test and verify GREEN**
 
 Run:
 
@@ -133,7 +133,7 @@ Expected: three passing tests and exit code `0`.
 - Consumes: `selectAuthMethod()` from Task 1.
 - Produces: one authenticated Drive client selected according to the tested policy.
 
-- [ ] **Step 1: Import and apply the selector**
+- [x] **Step 1: Import and apply the selector**
 
 Add:
 
@@ -163,7 +163,7 @@ Parse the Service Account JSON only when:
 if (authMethod === 'service-account') {
 ```
 
-- [ ] **Step 2: Replace the authentication flow**
+- [x] **Step 2: Replace the authentication flow**
 
 Use exactly one branch:
 
@@ -205,7 +205,7 @@ Retain the `invalid_grant` guidance, but remove the recommendation to replace OA
 Service Account uploads require a Google Shared Drive. Configure OAuth2 for personal My Drive.
 ```
 
-- [ ] **Step 3: Run the selector tests and syntax check**
+- [x] **Step 3: Run the selector tests and syntax check**
 
 Run:
 
@@ -216,7 +216,7 @@ node --check scripts/backup-to-gdrive.js
 
 Expected: tests pass, syntax check exits `0`.
 
-- [ ] **Step 4: Add the test gate to GitHub Actions**
+- [x] **Step 4: Add the test gate to GitHub Actions**
 
 Insert before the backup step:
 
@@ -225,7 +225,7 @@ Insert before the backup step:
         run: node --test scripts/backup-auth.test.js
 ```
 
-- [ ] **Step 5: Validate workflow structure**
+- [x] **Step 5: Validate workflow structure**
 
 Run a YAML parse using the bundled Python runtime:
 
@@ -249,11 +249,11 @@ Expected: `workflow yaml: valid`.
 - Consumes: verified Task 1 and Task 2 results.
 - Produces: patch `1.5.2` governance record and completed task checklist.
 
-- [ ] **Step 1: Mark Task 15 regression work complete**
+- [x] **Step 1: Mark Task 15 regression work complete**
 
 Change the new Task 15 regression checkbox to `[x]`.
 
-- [ ] **Step 2: Add patch `1.5.2` to governance**
+- [x] **Step 2: Add patch `1.5.2` to governance**
 
 Record:
 
@@ -263,7 +263,7 @@ Record:
 - The workflow runs the selector test before database extraction/upload.
 - The Service Account quota and OAuth2 `invalid_grant` messages now give destination-appropriate recovery steps.
 
-- [ ] **Step 3: Run focused and repository tests**
+- [x] **Step 3: Run focused and repository tests**
 
 Run:
 
@@ -275,7 +275,7 @@ cd backend && npm test
 
 Expected: all commands exit `0`.
 
-- [ ] **Step 4: Check formatting, scope, and repository state**
+- [x] **Step 4: Check formatting, scope, and repository state**
 
 Run:
 
@@ -287,7 +287,7 @@ git diff --stat
 
 Expected: no whitespace errors; only planned files are changed.
 
-- [ ] **Step 5: Commit the implementation**
+- [x] **Step 5: Commit the implementation**
 
 ```bash
 git add scripts/backup-auth.js scripts/backup-auth.test.js scripts/backup-to-gdrive.js .github/workflows/daily-backup.yml .kiro/specs/house-renting-management/tasks.md docs/superpowers/plans/2026-07-27-google-drive-backup-auth.md task.md AGENTS.md CHANGELOG.md

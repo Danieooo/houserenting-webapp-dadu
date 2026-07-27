@@ -6,6 +6,23 @@ All notable changes to the **House Renting App** project will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.2] - 2026-07-27
+
+### Fixed
+- **Google Drive personal backup authentication**:
+  - Restored OAuth2-first authentication when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REFRESH_TOKEN` are all configured, preventing Service Account quota failures in personal My Drive folders.
+  - Limited the Service Account branch to deployments without OAuth2 credentials and clarified that it requires an authorized Google Shared Drive.
+  - Replaced the misleading Service Account recommendation for OAuth2 `invalid_grant` failures with instructions to generate a new offline refresh token.
+
+### Added
+- Added the dependency-free `scripts/backup-auth.js` selector and `scripts/backup-auth.test.js` regression coverage using Node's built-in test runner.
+- Added a GitHub Actions test gate that validates authentication precedence before database extraction and upload.
+
+### Verified
+- `node --test scripts/backup-auth.test.js` passes all three authentication-selection cases.
+- `node --check scripts/backup-to-gdrive.js` exits successfully.
+- `.github/workflows/daily-backup.yml` parses successfully as YAML.
+
 ## [1.5.1] - 2026-07-18
 
 ### Added

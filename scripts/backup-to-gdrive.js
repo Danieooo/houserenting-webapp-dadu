@@ -1,5 +1,6 @@
 const { Client } = require('pg');
 const { google } = require('googleapis');
+const { selectAuthMethod } = require('./backup-auth');
 
 async function runBackup() {
   console.log('[GDrive Backup] Starting self-contained backup process...');
@@ -21,10 +22,15 @@ async function runBackup() {
     process.exit(1);
   }
 
-  const isOAuth2 = !!refreshToken && !!clientId && !!clientSecret;
+  const authMethod = selectAuthMethod({
+    clientId,
+    clientSecret,
+    refreshToken,
+    serviceAccountKey,
+  });
 
-  if (!isOAuth2 && !serviceAccountKey) {
-    console.error('[GDrive Backup] Error: Neither GOOGLE_SERVICE_ACCOUNT_KEY nor GOOGLE_REFRESH_TOKEN (along with Client ID & Secret) is configured!');
+  if (!authMethod) {
+    console.error('[GDrive Backup] Error: Configure either complete OAuth2 credentials or GOOGLE_SERVICE_ACCOUNT_KEY for a Shared Drive.');
     process.exit(1);
   }
 
@@ -32,7 +38,7 @@ async function runBackup() {
   const cleanDbUrl = dbUrl.replace(/^"/, '').replace(/"$/, '');
 
   let credentials;
-  if (serviceAccountKey) {
+  if (authMethod === 'service-account') {
     try {
       credentials = JSON.parse(serviceAccountKey);
     } catch (err) {
@@ -43,7 +49,7 @@ async function runBackup() {
 
   const backupData = {
     timestamp: new Date().toISOString(),
-    version: '1.4.0',
+    version: '1.5.2',
     tables: {}
   };
 
@@ -86,65 +92,32 @@ async function runBackup() {
   try {
     let auth;
     let drive;
-    let authSuccess = false;
 
-    // Prioritize Service Account as it is the most stable method for background cron tasks
-    if (serviceAccountKey) {
-      try {
-        console.log('[GDrive Backup] Authenticating with Google Drive API via Service Account...');
-        const privateKey = credentials.private_key.replace(/\\n/g, '\n');
-        auth = new google.auth.GoogleAuth({
-          credentials: {
-            client_email: credentials.client_email,
-            private_key: privateKey,
-          },
-          scopes: [
-            'https://www.googleapis.com/auth/drive.file',
-            'https://www.googleapis.com/auth/drive'
-          ],
-        });
-        drive = google.drive({ version: 'v3', auth });
-        // Verify authentication works
-        await drive.about.get({ fields: 'user' });
-        authSuccess = true;
-        console.log('[GDrive Backup] Service Account authentication verified successfully!');
-      } catch (err) {
-        console.warn('[GDrive Backup] ⚠️ Service Account authentication failed:', err.message);
-      }
-    }
-
-    // Fallback to OAuth2 if Service Account key was not configured or failed
-    if (!authSuccess && isOAuth2) {
-      try {
-        console.log('[GDrive Backup] Authenticating with Google Drive API via OAuth2 (User Account)...');
-        const oauth2Client = new google.auth.OAuth2(clientId, clientSecret);
-        oauth2Client.setCredentials({ refresh_token: refreshToken });
-        // Force token check/refresh
-        await oauth2Client.getAccessToken();
-        auth = oauth2Client;
-        drive = google.drive({ version: 'v3', auth });
-        await drive.about.get({ fields: 'user' });
-        authSuccess = true;
-        console.log('[GDrive Backup] OAuth2 authentication verified successfully!');
-      } catch (err) {
-        console.error('[GDrive Backup] ❌ OAuth2 authentication failed:', err.message);
-        if (err.message.includes('invalid_grant')) {
-          console.error('\n======================================================');
-          console.error('⚠️ GOOGLE DRIVE AUTHENTICATION ERROR:');
-          console.error('The OAuth2 Refresh Token has expired or is invalid (invalid_grant).');
-          console.error('To resolve this, you can either:');
-          console.error('1. Update the GOOGLE_REFRESH_TOKEN secret in GitHub repository settings.');
-          console.error('2. (RECOMMENDED) Configure a Google Cloud Service Account:');
-          console.error('   Create a Service Account, generate a JSON Key, and save it in the');
-          console.error('   GOOGLE_SERVICE_ACCOUNT_KEY secret. Service accounts never expire!');
-          console.error('======================================================\n');
-        }
-        throw err;
-      }
-    }
-
-    if (!authSuccess) {
-      throw new Error('No valid authentication credentials succeeded.');
+    if (authMethod === 'oauth2') {
+      console.log('[GDrive Backup] Authenticating with Google Drive API via OAuth2 (User Account)...');
+      const oauth2Client = new google.auth.OAuth2(clientId, clientSecret);
+      oauth2Client.setCredentials({ refresh_token: refreshToken });
+      await oauth2Client.getAccessToken();
+      auth = oauth2Client;
+      drive = google.drive({ version: 'v3', auth });
+      await drive.about.get({ fields: 'user' });
+      console.log('[GDrive Backup] OAuth2 authentication verified successfully!');
+    } else {
+      console.log('[GDrive Backup] Authenticating with Google Drive API via Service Account (Shared Drive only)...');
+      const privateKey = credentials.private_key.replace(/\\n/g, '\n');
+      auth = new google.auth.GoogleAuth({
+        credentials: {
+          client_email: credentials.client_email,
+          private_key: privateKey,
+        },
+        scopes: [
+          'https://www.googleapis.com/auth/drive.file',
+          'https://www.googleapis.com/auth/drive'
+        ],
+      });
+      drive = google.drive({ version: 'v3', auth });
+      await drive.about.get({ fields: 'user' });
+      console.log('[GDrive Backup] Service Account authentication verified successfully!');
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -177,6 +150,19 @@ async function runBackup() {
     console.log(`[GDrive Backup] GDrive File ID: ${response.data.id}`);
     console.log(`[GDrive Backup] WebView Link: ${response.data.webViewLink}`);
   } catch (error) {
+    if (authMethod === 'oauth2' && error.message.includes('invalid_grant')) {
+      console.error('\n======================================================');
+      console.error('⚠️ GOOGLE DRIVE AUTHENTICATION ERROR:');
+      console.error('The OAuth2 Refresh Token has expired or is invalid (invalid_grant).');
+      console.error('Generate a new offline refresh token and update GOOGLE_REFRESH_TOKEN in GitHub repository secrets.');
+      console.error('======================================================\n');
+    }
+    if (
+      authMethod === 'service-account'
+      && error.message.includes('Service Accounts do not have storage quota')
+    ) {
+      console.error('[GDrive Backup] Service Account uploads require a Google Shared Drive. Configure OAuth2 for personal My Drive.');
+    }
     console.error('[GDrive Backup] ❌ Google Drive upload failed:', error.message);
     process.exit(1);
   }

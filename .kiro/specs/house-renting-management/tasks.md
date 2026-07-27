@@ -99,7 +99,7 @@ Dưới đây là danh sách các cải tiến tương lai nhằm đưa ứng d�
 
 ### Task 15: Sao lưu tự động & Nhắc nhở đóng tiền thông minh (Auto Backup & Notifications)
 - [x] Viết kịch bản GitHub Actions tự động chạy hàng ngày (`daily-backup.yml`) lúc 2:00 AM, đọc dữ liệu Neon PostgreSQL thành tệp JSON và tải lên Google Drive của chủ trọ.
-- [ ] Khắc phục regression lựa chọn xác thực: ưu tiên OAuth2 cho My Drive cá nhân, chỉ dùng Service Account cho Shared Drive khi OAuth2 không được cấu hình, và bổ sung unit test chống tái diễn.
+- [x] Khắc phục regression lựa chọn xác thực: ưu tiên OAuth2 cho My Drive cá nhân, chỉ dùng Service Account cho Shared Drive khi OAuth2 không được cấu hình, và bổ sung unit test chống tái diễn.
 - [x] Nghiên cứu tích hợp nút bấm "Gửi thông báo hóa đơn" qua webhook Zalo ZNS hoặc SMS (sử dụng các API gửi tin nhắn miễn phí hoặc trả phí rẻ) để chủ trọ chỉ cần click là khách thuê nhận được tin nhắn báo tiền nhà kèm link xem hóa đơn chi tiết.
 - [x] _Requirements: [R3.6, R4.2]_
 

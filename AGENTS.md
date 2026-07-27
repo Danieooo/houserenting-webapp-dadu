@@ -126,7 +126,12 @@ Dá»± Ã¡n hiá»‡n táº¡i Ä‘Æ°á»£c quáº£n lÃ½ nghiÃªm ng�
 
 ## 5. System Status & Milestone Progress (Trang thai he thong & Tien do)
 
-Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.5.1`):
+Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.5.2`):
+*   **Patch 1.5.2: Google Drive Personal Backup Authentication Fix**:
+    - Khắc phục regression trong `scripts/backup-to-gdrive.js`: ưu tiên OAuth2 khi có đủ `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` và `GOOGLE_REFRESH_TOKEN`, đảm bảo file backup trên My Drive cá nhân sử dụng quota của tài khoản chủ trọ.
+    - Chỉ sử dụng Google Service Account khi OAuth2 không được cấu hình; nhánh này dành cho thư mục thuộc Google Shared Drive mà Service Account có quyền ghi.
+    - Tách chính sách lựa chọn xác thực thành helper thuần `scripts/backup-auth.js` và bổ sung unit test Node.js kiểm tra OAuth2 luôn thắng khi cả hai bộ credentials cùng tồn tại.
+    - Bổ sung test gate vào `.github/workflows/daily-backup.yml` trước bước đọc database/upload, đồng thời sửa hướng dẫn lỗi `invalid_grant` và lỗi Service Account không có storage quota theo đúng loại Drive.
 *   **Patch 1.5.1: macOS Development Support**:
     - Thêm tập lệnh `start-local.sh` hỗ trợ môi trường macOS/Linux để tự khởi chạy backend và frontend đồng thời, kiểm tra dependency, cài đặt node_modules và tự sinh Prisma Client.
 *   **Patch 1.5.0: UAT Feedback Adjustments & Room Representative**:
