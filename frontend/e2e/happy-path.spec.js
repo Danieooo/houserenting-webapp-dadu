@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { login } from './support/auth';
 
 test.describe('Happy Path Scenario', () => {
   test('should complete the entire cycle from room creation to checkout', async ({ page }) => {
@@ -14,13 +15,7 @@ test.describe('Happy Path Scenario', () => {
     const roomName = `Room E2E ${uniqueId}`;
     const tenantName = `Tenant E2E ${uniqueId}`;
 
-    await page.goto('/login');
-    await expect(page).toHaveTitle(/Quản Lý Nhà Trọ/);
-
-    await page.fill('[data-testid="login-email"]', 'admin@test.com');
-    await page.fill('[data-testid="login-password"]', 'password123');
-    await page.click('[data-testid="login-submit"]');
-    await expect(page).toHaveURL(/.*dashboard/);
+    await login(page);
 
     await page.click('aside a[href="/rooms"]');
     await expect(page.locator('main h1')).toContainText('Phòng trọ');

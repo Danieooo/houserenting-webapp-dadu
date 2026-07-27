@@ -192,10 +192,20 @@ Triển khai 12 khuyến nghị tái cấu trúc (R1–R12) theo 4 phase: P1 s�
 
 - [ ] 7. Phase 4 — Frontend (Trivial)
 
-  - [~] 7.1 Gate demo credentials behind `import.meta.env.DEV` (R10)
-    - Sửa `frontend/src/pages/LoginPage.jsx`
-    - Bọc khối `<div className="mt-8 p-5 bg-[#FCFAF6]...">` (demo credentials) trong `{import.meta.env.DEV && (...)}`
-    - _Requirements: 10.1, 10.2, 10.3_
+  - [x] 7.1 Remove public login credentials (R10)
+    - Xóa khối tài khoản trải nghiệm và placeholder email khỏi `frontend/src/pages/LoginPage.jsx`.
+    - Thêm E2E xác nhận form ban đầu rỗng và không có khối credential.
+    - Chuyển credential E2E sang `E2E_EMAIL`/`E2E_PASSWORD`.
+    - Chuyển credential Prisma seed sang `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` mà không cập nhật user hiện có.
+    - Xóa giá trị credential khỏi tài liệu công khai và xác minh production bundle không chứa chúng.
+    - _Requirements: 10.1–10.8_
+
+  - [x] 7.1a Rotate production admin credentials securely (R10)
+    - Hoàn thành công cụ nhập password ẩn, kiểm tra password policy và tạo bcrypt artifact mode `0600`.
+    - Chủ sở hữu đã nhập mật khẩu qua Terminal ẩn; plaintext không đi qua chat, source hoặc command-line arguments.
+    - Đã áp dụng transaction Neon cập nhật email/hash và thu hồi toàn bộ refresh token.
+    - Đã xác minh email cũ không còn, email mới thuộc đúng user ID 1, hash khớp và refresh token bằng 0; artifact tạm đã được xóa.
+    - _Requirements: 10.9–10.13_
 
   - [~] 7.2 Fix WakeUpBanner timer and error handling (R11)
     - Sửa `frontend/src/components/WakeUpBanner.jsx`

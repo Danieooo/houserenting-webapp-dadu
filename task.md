@@ -1,10 +1,12 @@
-# Google Drive Backup Authentication Fix
+# Admin Credential Rotation
 
-- [x] Diagnose the GitHub Actions failure and identify the regression.
-- [x] Approve and record the focused design.
-- [x] Update the Kiro requirements and architecture.
-- [x] Write and run the authentication selection regression test (RED).
-- [x] Implement OAuth2-first selection and run tests (GREEN).
-- [x] Add the regression test gate to GitHub Actions.
-- [x] Update Task 15, `AGENTS.md`, and `CHANGELOG.md`.
-- [x] Run final verification and inspect the complete diff.
+- [x] Confirm the target Neon project and masked current admin user.
+- [x] Approve hidden Terminal entry and document the design.
+- [x] Write the implementation plan.
+- [x] Write and verify failing rotation policy/artifact tests.
+- [x] Implement hidden Terminal preparation tooling.
+- [x] Run preparation tests and syntax checks.
+- [x] User prepares the bcrypt artifact in a private Terminal.
+- [x] Apply the Neon transaction and revoke refresh tokens.
+- [x] Verify production state and delete the temporary artifact.
+- [x] Update governance and run full verification.

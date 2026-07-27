@@ -6,6 +6,27 @@ All notable changes to the **House Renting App** project will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.3] - 2026-07-27
+
+### Security
+- Removed the trial-account credential panel and account-specific email placeholder from `LoginPage` in every environment.
+- Removed the production login values from the current source, E2E specs, seed defaults, architecture documents, and README.
+- Changed authenticated Playwright tests to require `E2E_EMAIL` and `E2E_PASSWORD`.
+- Changed Prisma admin creation to require `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`; the empty `upsert.update` branch remains unchanged, so existing database credentials are not reset.
+
+### Added
+- Added a Playwright regression test that confirms the login inputs start empty and the trial-account panel is absent.
+- Added dependency-free seed credential configuration tests for valid and missing environment variables.
+- Added a hidden-Terminal admin rotation preparation tool that enforces a strong password policy and writes only a bcrypt cost-12 hash to an owner-only temporary artifact.
+- Rotated the production admin email/password through a Neon transaction after hidden Terminal entry, revoked every existing refresh token, verified the new hash without exposing it, and removed the temporary artifact.
+
+### Verified
+- `npm run build` completes successfully for the frontend.
+- `npx playwright test e2e/login-security.spec.js` passes (`1 passed`).
+- `npm test` passes all backend seed-config, VietQR, and tenant-contact tests.
+- The current workspace and production bundle contain zero matches for the previously exposed credential values.
+- `npm run lint` remains unavailable because the repository has ESLint 9 but no `eslint.config.js`; this pre-existing configuration issue is outside this security patch.
+
 ## [1.5.2] - 2026-07-27
 
 ### Fixed

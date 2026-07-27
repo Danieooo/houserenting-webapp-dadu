@@ -1,5 +1,8 @@
+require('dotenv').config();
+
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
+const { getSeedAdminCredentials } = require('./seed-config');
 
 const prisma = new PrismaClient();
 
@@ -27,12 +30,13 @@ async function ensureRoom(userId, roomData) {
 }
 
 async function main() {
-  const hashed = await bcrypt.hash('password123', 10);
+  const { email, password } = getSeedAdminCredentials();
+  const hashed = await bcrypt.hash(password, 10);
   const user = await prisma.user.upsert({
-    where: { email: 'admin@test.com' },
+    where: { email },
     update: {},
     create: {
-      email: 'admin@test.com',
+      email,
       password: hashed,
       name: 'Chủ nhà Test',
       settings: {

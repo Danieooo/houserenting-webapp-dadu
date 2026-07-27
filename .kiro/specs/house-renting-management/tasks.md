@@ -9,7 +9,7 @@
 
 - [x] **2. Thiết kế và Khởi tạo Cơ sở dữ liệu**
   - Thiết kế Prisma Schema hoàn chỉnh trên PostgreSQL (Neon serverless).
-  - Viết script `seed.js` tạo sẵn tài khoản quản trị mặc định (`admin@test.com` / `password123`) và 3 phòng trọ mẫu.
+  - Viết script `seed.js` tạo tài khoản quản trị từ `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` và 3 phòng trọ mẫu.
   - Thực hiện migrations thành công trên Neon PostgreSQL.
   - _Requirements: [R1.2, R2.3, R3.1]_
 

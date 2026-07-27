@@ -1,12 +1,5 @@
 import { test, expect } from '@playwright/test';
-
-async function login(page) {
-  await page.goto('/login');
-  await page.fill('[data-testid="login-email"]', 'admin@test.com');
-  await page.fill('[data-testid="login-password"]', 'password123');
-  await page.click('[data-testid="login-submit"]');
-  await expect(page).toHaveURL(/.*dashboard/);
-}
+import { login } from './support/auth';
 
 test('locks room form actions while saving a room', async ({ page }) => {
   test.setTimeout(90000);

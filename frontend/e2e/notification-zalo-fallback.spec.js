@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { login } from './support/auth';
 
 test('keeps invoice notification usable when tenant has no phone but has zaloContact', async ({ page }) => {
   test.setTimeout(90000);
@@ -31,11 +32,7 @@ test('keeps invoice notification usable when tenant has no phone but has zaloCon
     });
   });
 
-  await page.goto('/login');
-  await page.fill('[data-testid="login-email"]', 'admin@test.com');
-  await page.fill('[data-testid="login-password"]', 'password123');
-  await page.click('[data-testid="login-submit"]');
-  await expect(page).toHaveURL(/.*dashboard/);
+  await login(page);
 
   await page.click('aside a[href="/rooms"]');
   await page.click('[data-testid="add-room-btn"]');

@@ -126,7 +126,16 @@ Dá»± Ã¡n hiá»‡n táº¡i Ä‘Æ°á»£c quáº£n lÃ½ nghiÃªm ng�
 
 ## 5. System Status & Milestone Progress (Trang thai he thong & Tien do)
 
-Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.5.2`):
+Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.5.3`):
+*   **Patch 1.5.3: Remove Public Login Credentials**:
+    - Xóa hoàn toàn khung "Tài khoản trải nghiệm" và placeholder gắn với tài khoản thật khỏi trang đăng nhập trong mọi môi trường.
+    - Chuyển credential của Playwright sang `E2E_EMAIL` / `E2E_PASSWORD` và credential tạo admin của Prisma seed sang `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`.
+    - Giữ nguyên nhánh `update: {}` của Prisma upsert và không chạy seed/migration lên Neon, vì vậy tài khoản và mật khẩu đang tồn tại trong production không bị thay đổi.
+    - Xóa giá trị credential khỏi source và tài liệu hiện tại; production bundle đã được quét và không còn chứa các giá trị đã lộ.
+    - Bổ sung E2E bảo mật cho LoginPage và unit test cấu hình seed; frontend build, security E2E và toàn bộ backend tests đều pass.
+    - Bổ sung và sử dụng công cụ xoay credential qua Terminal ẩn: kiểm tra password policy, bcrypt cost `12`, artifact tạm mode `0600`; transaction Neon đã cập nhật email/hash và thu hồi toàn bộ refresh token.
+    - Xác minh production sau rotation: email cũ không còn, email mới thuộc đúng user ID 1, hash khớp, refresh token bằng 0; artifact tạm đã được xóa.
+    - Ghi nhận lint gate hiện bị chặn bởi cấu hình có sẵn: ESLint 9 nhưng repository chưa có `eslint.config.js`.
 *   **Patch 1.5.2: Google Drive Personal Backup Authentication Fix**:
     - Khắc phục regression trong `scripts/backup-to-gdrive.js`: ưu tiên OAuth2 khi có đủ `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` và `GOOGLE_REFRESH_TOKEN`, đảm bảo file backup trên My Drive cá nhân sử dụng quota của tài khoản chủ trọ.
     - Chỉ sử dụng Google Service Account khi OAuth2 không được cấu hình; nhánh này dành cho thư mục thuộc Google Shared Drive mà Service Account có quyền ghi.

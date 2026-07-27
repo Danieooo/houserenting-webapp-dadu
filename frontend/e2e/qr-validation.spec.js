@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { login } from './support/auth';
 
 test.describe('VietQR E2E Validation Scenario', () => {
   test('should update payment settings, show QR instruction texts on invoice, and download PDF successfully', async ({ page }) => {
@@ -16,17 +17,8 @@ test.describe('VietQR E2E Validation Scenario', () => {
     const roomName = `Room QR E2E ${uniqueId}`;
     const tenantName = `Tenant QR E2E ${uniqueId}`;
 
-    // 2. Open login page
-    await page.goto('/login');
-    await expect(page).toHaveTitle(/Quản Lý Nhà Trọ/);
-
-    // 3. Fill login form and submit
-    await page.fill('[data-testid="login-email"]', 'admin@test.com');
-    await page.fill('[data-testid="login-password"]', 'password123');
-    await page.click('[data-testid="login-submit"]');
-
-    // 4. Verify we redirect to Dashboard
-    await expect(page).toHaveURL(/.*dashboard/);
+    // 2. Log in with credentials supplied by the E2E environment.
+    await login(page);
 
     // 5. Go to Settings page to configure bank details
     await page.click('aside a[href="/settings"]');

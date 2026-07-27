@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { login } from './support/auth';
 
 test('allows creating a tenant with empty phone and saved zaloContact', async ({ page }) => {
   test.setTimeout(90000);
@@ -11,11 +12,7 @@ test('allows creating a tenant with empty phone and saved zaloContact', async ({
     await dialog.accept();
   });
 
-  await page.goto('/login');
-  await page.fill('[data-testid="login-email"]', 'admin@test.com');
-  await page.fill('[data-testid="login-password"]', 'password123');
-  await page.click('[data-testid="login-submit"]');
-  await expect(page).toHaveURL(/.*dashboard/);
+  await login(page);
 
   await page.click('aside a[href="/rooms"]');
   await expect(page.locator('main h1')).toContainText('Phòng trọ');

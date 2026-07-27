@@ -35,7 +35,7 @@ Người dùng trong các User Story là **developer/maintainer** của codebase
 - **WakeUpBanner**: Component React `frontend/src/components/WakeUpBanner.jsx` hiển thị banner khi server đang khởi động.
 - **ROOM_STATUS_COLORS**: Hằng số trong `frontend/src/lib/utils.js` hiện không được sử dụng ở bất kỳ đâu trong codebase.
 - **LoginPage**: Component React `frontend/src/pages/LoginPage.jsx`.
-- **Demo_Credentials**: Thông tin tài khoản demo (`admin@test.com` / `password123`) hiển thị trên LoginPage.
+- **Seed_Credentials**: Credential dùng để tạo admin mới, chỉ được cung cấp qua `SEED_ADMIN_EMAIL` và `SEED_ADMIN_PASSWORD`.
 
 ---
 
@@ -213,16 +213,25 @@ Người dùng trong các User Story là **developer/maintainer** của codebase
 
 ---
 
-### Requirement 10: Ẩn thông tin demo credentials trong môi trường production (R10)
+### Requirement 10: Không công khai thông tin đăng nhập quản trị (R10)
 
-**User Story:** Là developer, tôi muốn thông tin tài khoản demo chỉ hiển thị trong môi trường development, để tránh lộ credentials trong production build.
+**User Story:** Là chủ nhà trọ, tôi muốn trang đăng nhập, source hiện tại và tài liệu công khai không hiển thị thông tin đăng nhập quản trị, để người khác không thể lấy credential trực tiếp từ website hoặc repository.
 
 #### Acceptance Criteria
 
-1. THE LoginPage SHALL bọc khối hiển thị thông tin tài khoản demo trong điều kiện `import.meta.env.DEV`.
-2. WHEN ứng dụng được build với `NODE_ENV=production` (hoặc `vite build`), THE LoginPage SHALL không render khối demo credentials trong HTML output.
-2a. THE System SHALL chấp nhận rằng warning về unused export có thể tồn tại tạm thời do cache build tool và sẽ tự giải quyết ở lần build tiếp theo — không yêu cầu xóa cache thủ công.
-3. WHEN ứng dụng chạy ở chế độ development (`vite dev`), THE LoginPage SHALL vẫn hiển thị khối demo credentials như hiện tại để tiện cho developer.
+1. THE LoginPage SHALL không render khối tài khoản trải nghiệm trong bất kỳ môi trường nào.
+2. THE email input SHALL không chứa placeholder gắn với tài khoản thật và SHALL có giá trị ban đầu rỗng khi không có browser autofill.
+3. THE LoginPage SHALL giữ `autocomplete="username"` và `autocomplete="current-password"` để hỗ trợ password manager an toàn.
+4. WHEN ứng dụng được build bằng `vite build`, THE frontend bundle SHALL không chứa email hoặc mật khẩu quản trị production.
+5. THE E2E tests SHALL đọc credential từ `E2E_EMAIL` và `E2E_PASSWORD`, không hardcode giá trị đăng nhập.
+6. THE Prisma seed SHALL đọc credential tạo admin từ `SEED_ADMIN_EMAIL` và `SEED_ADMIN_PASSWORD`, và SHALL dừng với thông báo rõ ràng khi thiếu biến.
+7. THE change SHALL không cập nhật hoặc reset credential của user đã tồn tại trong database production.
+8. THE public documentation SHALL chỉ mô tả tên biến môi trường, không ghi giá trị credential production.
+9. THE admin rotation tool SHALL nhận mật khẩu mới bằng hidden Terminal input và SHALL không truyền plaintext qua command-line arguments.
+10. THE rotation password SHALL có ít nhất 14 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.
+11. THE preparation tool SHALL chỉ ghi bcrypt hash cost `12` vào temporary artifact có mode `0600`; plaintext password SHALL không được ghi ra disk hoặc stdout.
+12. WHEN áp dụng rotation lên Neon, THE System SHALL cập nhật email/hash và xóa toàn bộ refresh token của admin trong cùng một transaction.
+13. THE System SHALL không ghi Neon trước khi user hoàn tất bước nhập mật khẩu ẩn trong Terminal.
 
 ---
 

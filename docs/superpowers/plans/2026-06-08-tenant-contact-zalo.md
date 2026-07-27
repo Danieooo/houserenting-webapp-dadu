@@ -251,6 +251,7 @@ git commit -m "feat: support optional tenant phone and zalo contact"
 ```js
 // frontend/e2e/tenant-contact-flexibility.spec.js
 import { test, expect } from '@playwright/test';
+import { login } from './support/auth';
 
 test('allows creating a tenant with empty phone and saved zaloContact', async ({ page }) => {
   const uniqueId = Math.floor(Math.random() * 1000000);
@@ -259,10 +260,7 @@ test('allows creating a tenant with empty phone and saved zaloContact', async ({
 
   page.on('dialog', async (dialog) => dialog.accept());
 
-  await page.goto('/login');
-  await page.fill('[data-testid="login-email"]', 'admin@test.com');
-  await page.fill('[data-testid="login-password"]', 'password123');
-  await page.click('[data-testid="login-submit"]');
+  await login(page);
 
   await page.click('aside a[href="/rooms"]');
   await page.click('[data-testid="add-room-btn"]');
@@ -391,6 +389,7 @@ git commit -m "feat: surface optional tenant phone and zalo contact in ui"
 ```js
 // frontend/e2e/notification-zalo-fallback.spec.js
 import { test, expect } from '@playwright/test';
+import { login } from './support/auth';
 
 test('shows zaloContact guidance and disables sms when tenant has no phone', async ({ page }) => {
   const uniqueId = Math.floor(Math.random() * 1000000);
@@ -399,10 +398,7 @@ test('shows zaloContact guidance and disables sms when tenant has no phone', asy
 
   page.on('dialog', async (dialog) => dialog.accept());
 
-  await page.goto('/login');
-  await page.fill('[data-testid="login-email"]', 'admin@test.com');
-  await page.fill('[data-testid="login-password"]', 'password123');
-  await page.click('[data-testid="login-submit"]');
+  await login(page);
 
   await page.click('aside a[href="/rooms"]');
   await page.click('[data-testid="add-room-btn"]');

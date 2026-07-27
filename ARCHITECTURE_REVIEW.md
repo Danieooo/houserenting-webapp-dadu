@@ -187,17 +187,11 @@ await prisma.tenantFile.delete({ where: { id: file.id } });
 
 **Fix:** Store `result.public_id` in a `publicId` column on `TenantFile`. Call `deleteFromCloudinary(file.publicId)` before deleting the database record.
 
-### 2.8 Hardcoded Test Credentials in the Login Page UI
+### 2.8 Public Login Credentials
 
 **Severity: Low (but a security concern for production)**
 
-```jsx
-// LoginPage.jsx — credentials visible in production UI
-<p>Email: <code>admin@test.com</code></p>
-<p>Mật khẩu: <code>password123</code></p>
-```
-
-The "demo account" credentials are hardcoded in the login page JSX and will be visible in the production build. This is acceptable for a demo/personal app but should be removed or gated behind `import.meta.env.DEV` before any public deployment.
+The original login page rendered a demo-account panel and an account-specific email placeholder. The remediation removes both in every environment. Authenticated E2E tests now read `E2E_EMAIL` and `E2E_PASSWORD`; Prisma seed creation reads `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`.
 
 ---
 
@@ -480,17 +474,15 @@ const total = await prisma.invoice.count({ where: { ... } });
 res.json({ success: true, data: invoices, meta: { total, page, limit } });
 ```
 
-#### R10: Gate Demo Credentials Behind `import.meta.env.DEV`
+#### R10: Remove Public Login Credentials
 
 ```jsx
 // LoginPage.jsx
-{import.meta.env.DEV && (
-  <div className="mt-8 p-5 bg-[#FCFAF6] ...">
-    <p>Email: <code>admin@test.com</code></p>
-    <p>Mật khẩu: <code>password123</code></p>
-  </div>
-)}
+<input type="email" autoComplete="username" {...register('email')} />
+<input type="password" autoComplete="current-password" {...register('password')} />
 ```
+
+The demo-account panel and account-specific placeholder are not rendered in development or production.
 
 #### R11: Fix `WakeUpBanner` Error Handling
 

@@ -639,25 +639,36 @@ exports.getInvoices = async (req, res, next) => {
 };
 ```
 
-### R10 — Gate Demo Credentials
+### R10 — Remove Public Login Credentials
 
 **Files thay đổi:**
 - `frontend/src/pages/LoginPage.jsx`
+- `frontend/e2e/support/auth.js`
+- `frontend/e2e/*.spec.js`
+- `backend/prisma/seed.js`
+- `backend/prisma/seed-config.js`
+- Tài liệu công khai có chứa credential
 
 **Thay đổi:**
 
 ```jsx
-{/* Trước: luôn render */}
-{import.meta.env.DEV && (
-  <div className="mt-8 p-5 bg-[#FCFAF6] border border-emerald-100/20 rounded-2xl">
-    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Tài khoản trải nghiệm</p>
-    <div className="space-y-1 text-xs text-slate-600 font-medium">
-      <p>Email: <code className="...">admin@test.com</code></p>
-      <p>Mật khẩu: <code className="...">password123</code></p>
-    </div>
-  </div>
-)}
+<input
+  id="email"
+  type="email"
+  autoComplete="username"
+  {...register('email')}
+/>
+<input
+  id="password"
+  type="password"
+  autoComplete="current-password"
+  {...register('password')}
+/>
 ```
+
+Khối demo credential bị xóa hoàn toàn. E2E dùng helper đọc `E2E_EMAIL`/`E2E_PASSWORD`; Prisma seed dùng helper thuần đọc `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`. Nhánh `update` của `upsert` vẫn rỗng, vì vậy chạy seed không đổi mật khẩu của user hiện có.
+
+Credential production được xoay qua `scripts/prepare-admin-rotation.sh`. Bash thu mật khẩu bằng `read -s` và gửi payload NUL-delimited qua stdin cho Node. Node kiểm tra password policy, hash bằng bcrypt cost `12`, rồi chỉ ghi email + hash vào temporary artifact mode `0600`. Codex dùng Neon connector để áp dụng email/hash và xóa refresh token trong một transaction sau khi user hoàn tất bước Terminal.
 
 ### R11 — Fix WakeUpBanner
 
@@ -1033,4 +1044,3 @@ describe('Property tests — calculateTotal', () => {
   });
 });
 ```
-

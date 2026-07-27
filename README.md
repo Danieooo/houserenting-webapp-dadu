@@ -110,7 +110,7 @@ Hệ thống sẽ tự động:
 cd backend
 npm install
 npx prisma generate
-npx prisma db seed      # Tạo tài khoản mặc định admin@test.com / password123 nếu chạy lần đầu
+SEED_ADMIN_EMAIL="<email>" SEED_ADMIN_PASSWORD="<password>" npx prisma db seed
 npm run dev
 ```
 

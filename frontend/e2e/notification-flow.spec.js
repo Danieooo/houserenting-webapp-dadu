@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { login } from './support/auth';
 
 test.describe('Smart Notification E2E Scenario', () => {
   test('opens the invoice notification modal with copy, Zalo, SMS, and webhook actions for tenants with phone', async ({ page }) => {
@@ -30,13 +31,7 @@ test.describe('Smart Notification E2E Scenario', () => {
       });
     });
 
-    await page.goto('/login');
-    await expect(page).toHaveTitle(/Quản Lý Nhà Trọ/);
-
-    await page.fill('[data-testid="login-email"]', 'admin@test.com');
-    await page.fill('[data-testid="login-password"]', 'password123');
-    await page.click('[data-testid="login-submit"]');
-    await expect(page).toHaveURL(/.*dashboard/);
+    await login(page);
 
     await page.click('aside a[href="/settings"]');
     await expect(page.locator('main h1')).toContainText('Cài đặt');

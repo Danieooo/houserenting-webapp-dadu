@@ -75,7 +75,7 @@ export default function LoginPage() {
                   <input
                     id="email"
                     type="email"
-                    placeholder="admin@test.com"
+                    autoComplete="username"
                     {...register('email')}
                     data-testid="login-email"
                     className="w-full pl-11 pr-4 py-3 border border-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none font-medium bg-slate-50/50"
@@ -92,6 +92,7 @@ export default function LoginPage() {
                     id="password"
                     type="password"
                     placeholder="••••••••"
+                    autoComplete="current-password"
                     {...register('password')}
                     data-testid="login-password"
                     className="w-full pl-11 pr-4 py-3 border border-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none font-medium bg-slate-50/50"
@@ -110,13 +111,6 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <div className="mt-8 p-5 bg-[#FCFAF6] border border-emerald-100/20 rounded-2xl">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Tài khoản trải nghiệm</p>
-              <div className="space-y-1 text-xs text-slate-600 font-medium">
-                <p>Email: <code className="bg-white px-2 py-0.5 rounded border font-mono text-[#2E7D32] border-emerald-100">admin@test.com</code></p>
-                <p className="pt-0.5">Mật khẩu: <code className="bg-white px-2 py-0.5 rounded border font-mono text-[#2E7D32] border-emerald-100">password123</code></p>
-              </div>
-            </div>
           </div>
         </div>
       </div>
