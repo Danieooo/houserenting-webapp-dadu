@@ -126,7 +126,9 @@ Dá»± Ã¡n hiá»‡n táº¡i Ä‘Æ°á»£c quáº£n lÃ½ nghiÃªm ng�
 
 ## 5. System Status & Milestone Progress (Trang thai he thong & Tien do)
 
-Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.5.0`):
+Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.5.1`):
+*   **Patch 1.5.1: macOS Development Support**:
+    - Thêm tập lệnh `start-local.sh` hỗ trợ môi trường macOS/Linux để tự khởi chạy backend và frontend đồng thời, kiểm tra dependency, cài đặt node_modules và tự sinh Prisma Client.
 *   **Patch 1.5.0: UAT Feedback Adjustments & Room Representative**:
     - Bổ sung trường `isRepresentative` vào Tenant model và cập nhật Prisma client.
     - Cập nhật backend hỗ trợ thiết lập khách thuê đại diện cho từng phòng, và tự động chọn khách đại diện khi tạo hóa đơn (bulk tạo hóa đơn). Tự động cập nhật khách đại diện vào các hóa đơn chưa thanh toán của phòng khi đổi người đại diện.
