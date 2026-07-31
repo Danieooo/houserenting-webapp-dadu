@@ -8,19 +8,39 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Outfit', 'sans-serif'],
+        sans: ['Inter', 'Outfit', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
       },
+      boxShadow: {
+        'airbnb': '0 0 0 1px rgba(0,0,0,0.04), 0 2px 6px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.08)',
+        'airbnb-hover': '0 0 0 1px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.08), 0 8px 20px rgba(0,0,0,0.12)',
+      },
       colors: {
+        canvas: '#FFFFFF',
+        ink: '#222222',
+        body: '#3F3F3F',
+        mutedText: '#6A6A6A',
+        hairline: '#DDDDDD',
+        'hairline-soft': '#EBEBEB',
+        'surface-soft': '#F7F7F7',
+        'surface-strong': '#F2F2F2',
+        teal: {
+          50: '#F0FDFA',
+          100: '#CCFBF1',
+          500: '#14B8A6',
+          600: '#0D9488',
+          700: '#0F766E',
+          800: '#115E59',
+        },
         cream: {
-          warm: '#FDFBF7',
+          warm: '#FFFFFF',
         },
         cobalt: {
-          royal: '#0052CC',
+          royal: '#0D9488',
         },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
@@ -33,34 +53,34 @@ export default {
           foreground: 'hsl(var(--popover-foreground))'
         },
         primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))'
+          DEFAULT: '#0D9488',
+          foreground: '#FFFFFF'
         },
         secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))'
+          DEFAULT: '#F7F7F7',
+          foreground: '#222222'
         },
         muted: {
-          DEFAULT: 'hsl(var(--muted))',
-          foreground: 'hsl(var(--muted-foreground))'
+          DEFAULT: '#F7F7F7',
+          foreground: '#6A6A6A'
         },
         accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))'
+          DEFAULT: '#F0FDFA',
+          foreground: '#0F766E'
         },
         destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
-          foreground: 'hsl(var(--destructive-foreground))'
+          DEFAULT: '#C13515',
+          foreground: '#FFFFFF'
         },
-        border: 'hsl(var(--border))',
-        input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
+        border: '#DDDDDD',
+        input: '#DDDDDD',
+        ring: '#0D9488',
         chart: {
-          '1': 'hsl(var(--chart-1))',
-          '2': 'hsl(var(--chart-2))',
-          '3': 'hsl(var(--chart-3))',
-          '4': 'hsl(var(--chart-4))',
-          '5': 'hsl(var(--chart-5))'
+          '1': '#0D9488',
+          '2': '#0F766E',
+          '3': '#14B8A6',
+          '4': '#F59E0B',
+          '5': '#6366F1'
         }
       },
       keyframes: {

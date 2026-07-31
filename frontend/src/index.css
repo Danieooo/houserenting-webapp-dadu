@@ -4,31 +4,31 @@
 
 @layer base {
   :root {
-    --background: 40 30% 98%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 13.3%; /* #222222 ink */
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 0 0% 13.3%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 215.9 100% 40%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 215.9 100% 40%;
-    --radius: 1rem;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --popover-foreground: 0 0% 13.3%;
+    --primary: 173 84% 32%; /* #0d9488 Teal-600 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96.9%; /* #f7f7f7 surface soft */
+    --secondary-foreground: 0 0% 13.3%;
+    --muted: 0 0% 96.9%;
+    --muted-foreground: 0 0% 41.6%; /* #6a6a6a */
+    --accent: 168 84% 97%; /* #f0fdfa */
+    --accent-foreground: 173 80% 26%; /* #0f766e */
+    --destructive: 11 80% 42%; /* #c13515 */
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 86.7%; /* #dddddd hairline */
+    --input: 0 0% 86.7%;
+    --ring: 173 84% 32%;
+    --radius: 0.875rem; /* 14px rounded-md */
+    --chart-1: 173 84% 32%;
+    --chart-2: 173 80% 26%;
+    --chart-3: 173 70% 40%;
+    --chart-4: 38 92% 50%;
+    --chart-5: 239 84% 67%;
   }
 }
 
@@ -37,8 +37,8 @@
     @apply border-border;
   }
   body {
-    @apply bg-cream-warm text-foreground;
-    font-family: 'Outfit', sans-serif;
+    @apply bg-white text-ink antialiased;
+    font-family: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   
   /* Fix scroll momentum freezing on mobile iOS/Android browsers */

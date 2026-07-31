@@ -38,7 +38,7 @@ async function main() {
     create: {
       email,
       password: hashed,
-      name: 'Chủ nhà Test',
+      name: 'Chủ nhà',
       settings: {
         create: {
           shopName: 'Nhà trọ Hoa Hồng',

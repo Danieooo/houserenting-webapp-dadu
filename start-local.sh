@@ -42,7 +42,7 @@ if [ ! -d "$DIR/frontend/node_modules" ]; then
 fi
 
 # Start Backend
-echo "🚀 Starting Backend on http://localhost:5000..."
+echo "🚀 Starting Backend on http://localhost:5001..."
 cd "$DIR/backend" && npm run dev &
 BACKEND_PID=$!
 

@@ -126,7 +126,15 @@ Dá»± Ã¡n hiá»‡n táº¡i Ä‘Æ°á»£c quáº£n lÃ½ nghiÃªm ng�
 
 ## 5. System Status & Milestone Progress (Trang thai he thong & Tien do)
 
-Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.5.3`):
+Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.6.0`):
+*   **Patch 1.6.0: Airbnb Teal Design System Upgrade**:
+    - Áp dụng thành công hệ thống thiết kế Airbnb Design System từ `DESIGN.md` với màu chủ đạo **Xanh Ngọc Teal (`#0D9488`)**.
+    - Thiết lập canvas mặc định trắng tinh khiết (`#FFFFFF`), chữ Ink (`#222222`), viền hairline (`#DDDDDD`), shadow nhẹ (`rgba(0,0,0,0.04)`).
+    - Tích hợp Google Font `Inter` biến thể vào `index.html` và `tailwind.config.js`.
+    - Thiết kế lại layout chính `AppLayout.jsx` với Header tinh gọn, Sidebar trắng sạch và chỉ báo active dạng Teal pill.
+    - Cải thiện giao diện `DashboardPage.jsx`, `RoomsPage.jsx`, và `LoginPage.jsx` chuẩn hóa thẻ dữ liệu, font chữ và nút bấm theo màu xanh ngọc.
+    - Đã xác minh `npm run build` frontend và toàn bộ `npm test` backend đều chạy thành công 100%.
+    - Giữ thay đổi local chưa commit/push theo đúng yêu cầu review của người dùng.
 *   **Patch 1.5.3: Remove Public Login Credentials**:
     - Xóa hoàn toàn khung "Tài khoản trải nghiệm" và placeholder gắn với tài khoản thật khỏi trang đăng nhập trong mọi môi trường.
     - Chuyển credential của Playwright sang `E2E_EMAIL` / `E2E_PASSWORD` và credential tạo admin của Prisma seed sang `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`.
