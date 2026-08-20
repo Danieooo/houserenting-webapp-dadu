@@ -6,7 +6,11 @@ exports.getRooms = async (req, res, next) => {
       where: { userId: req.user.id },
       include: {
         tenants: { where: { active: true }, select: { id: true, name: true, phone: true, isRepresentative: true } },
-        invoices: { orderBy: [{ year: 'desc' }, { month: 'desc' }], take: 1, select: { electricityNow: true, waterNow: true } },
+        invoices: {
+          orderBy: [{ year: 'desc' }, { month: 'desc' }],
+          take: 1,
+          select: { electricityNow: true, waterNow: true, totalAmount: true, paidAmount: true, paid: true, month: true, year: true },
+        },
         _count: { select: { invoices: true } },
       },
       orderBy: { name: 'asc' },

@@ -1,10 +1,25 @@
 # Changelog
-# Changelog
 
 All notable changes to the **House Renting App** project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.6.1] - 2026-08-20
+
+### Added
+- **Invoice Excess & Deficit Payment Visibility & Monthly Carryover**:
+  - Main invoice list (`InvoicesPage`):
+    - Added dedicated status badges for overpayment (`Thu thừa` in blue badge, displaying `Đã thu: X` and `Thừa: +Y`), underpayment/partial payment (`Thu một phần` in amber badge, displaying `Đã thu: X` and `Còn thiếu: Y`), fully paid (`Đã thu đủ`), and unpaid (`Chưa thu`).
+    - Added prominent visual tags under the invoice total amount whenever an invoice includes carryover debt (`Nợ cũ: +X`) or deduction of previous month's overpayment (`Trừ tiền thừa: -X`).
+  - Monthly carryover calculation in backend (`calculateCarryoverBalance` in `invoiceService.js`):
+    - When a tenant overpays in the previous month (e.g. overpaid 45,000đ), the subsequent month's invoice automatically subtracts 45,000đ (`otherFees = -45000`) and records `Trừ tiền thừa: -45000` in `otherNote`.
+    - When a tenant underpays (debt), the unpaid balance continues to be automatically carried over and added as `Nợ cũ: +X`.
+  - Bulk Create Dialog (`BulkCreateDialog`):
+    - Displays dynamic reminder banners on each room card indicating any previous month unpaid debt (`⚠️ Tháng M còn nợ: +X (tự cộng vào hóa đơn)`) or overpayment (`✨ Tháng M trả thừa: -X (tự trừ vào hóa đơn)`).
+  - Invoice detail page (`InvoiceDetailPage`):
+    - Updated payment status summary and Pay Modal to clearly describe auto-deductions for excess payments into next month's invoice.
+  - Comprehensive unit test suite added in `backend/src/services/invoiceService.test.js` covering carryover excess, deficit, full unpaid, exact payment, and total calculation.
 
 ## [1.6.0] - 2026-07-31
 

@@ -56,9 +56,34 @@ function BulkCreateDialog({ onClose }) {
               const prevW = r.invoices?.[0]?.waterNow || 0;
               return (
                 <div key={r.id} className="border border-slate-100 p-5 rounded-2xl text-sm bg-slate-50/20 hover:bg-emerald-50/10 hover:border-emerald-100/50 transition-all duration-200 space-y-4">
-                  <div className="flex justify-between items-center border-b border-slate-100 pb-2">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center border-b border-slate-100 pb-2 gap-1.5">
                     <div className="font-extrabold text-[#2E7D32] text-base">{r.name}</div>
-                    <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Chỉ số tháng này</span>
+                    {(() => {
+                      const lastInv = r.invoices?.[0];
+                      let prevBalance = 0;
+                      if (lastInv) {
+                        if (lastInv.paidAmount !== null && lastInv.paidAmount !== undefined) {
+                          prevBalance = (lastInv.totalAmount || 0) - Number(lastInv.paidAmount);
+                        } else if (!lastInv.paid) {
+                          prevBalance = lastInv.totalAmount || 0;
+                        }
+                      }
+                      if (prevBalance > 0) {
+                        return (
+                          <div className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1 inline-flex items-center gap-1">
+                            ⚠️ Tháng {lastInv.month} còn nợ: +{formatCurrency(prevBalance)} (tự cộng vào hóa đơn)
+                          </div>
+                        );
+                      }
+                      if (prevBalance < 0) {
+                        return (
+                          <div className="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200/70 rounded-lg px-2.5 py-1 inline-flex items-center gap-1">
+                            ✨ Tháng {lastInv.month} trả thừa: -{formatCurrency(Math.abs(prevBalance))} (tự trừ vào hóa đơn)
+                          </div>
+                        );
+                      }
+                      return <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Chỉ số tháng này</span>;
+                    })()}
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -178,63 +203,61 @@ export default function InvoicesPage() {
   const invoices = data?.data?.data || [];
   const now = new Date();
 
-  const sortRooms = (a, b) => {
-    const nameA = a.room?.name || '';
-    const nameB = b.room?.name || '';
-    return nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: 'base' });
-  };
+  // Nhóm hóa đơn theo Tháng/Năm giảm dần
+  const groupedInvoices = invoices.reduce((acc, inv) => {
+    const key = `${inv.year}-${inv.month}`;
+    let group = acc.find(g => g.key === key);
+    if (!group) {
+      group = { key, month: inv.month, year: inv.year, invoices: [] };
+      acc.push(group);
+    }
+    group.invoices.push(inv);
+    return acc;
+  }, []);
 
-  const groupInvoicesByMonth = (invoicesList) => {
-    const groups = {};
-    invoicesList.forEach(inv => {
-      const key = `${inv.year}-${String(inv.month).padStart(2, '0')}`;
-      if (!groups[key]) {
-        groups[key] = {
-          month: inv.month,
-          year: inv.year,
-          invoices: []
-        };
-      }
-      groups[key].invoices.push(inv);
-    });
-    
-    const sortedKeys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-    
-    sortedKeys.forEach(key => {
-      groups[key].invoices.sort(sortRooms);
-    });
-    
-    return sortedKeys.map(key => groups[key]);
-  };
+  groupedInvoices.sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year;
+    return b.month - a.month;
+  });
 
-  const groupedInvoices = groupInvoicesByMonth(invoices);
+  groupedInvoices.forEach(group => {
+    group.invoices.sort((a, b) => (a.room?.name || '').localeCompare(b.room?.name || '', undefined, { numeric: true }));
+  });
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Hóa đơn</h1>
-          <p className="text-sm text-slate-500 mt-1">{invoices.length} hóa đơn</p>
+          <h1 className="text-2xl font-black text-slate-800 tracking-tight">Hóa đơn 🌿</h1>
+          <p className="text-xs text-slate-400 font-semibold mt-1">Quản lý và lập hóa đơn thu tiền phòng hàng tháng</p>
         </div>
-        <button onClick={() => setShowBulk(true)} data-testid="bulk-create-btn" className="flex items-center gap-2 bg-[#0052CC] hover:bg-[#0052CC]/90 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 shadow-[0_4px_12px_rgba(0,82,204,0.15)]">
-          <Zap size={16} /> Tạo hàng loạt
-        </button>
+        <div className="flex gap-2">
+          <button onClick={() => setShowBulk(true)} data-testid="bulk-create-btn"
+            className="flex items-center gap-1.5 px-4 py-2.5 bg-[#2E7D32] hover:bg-[#2E7D32]/95 hover:shadow-[0_8px_20px_rgba(46,125,50,0.15)] text-white rounded-xl text-sm font-bold active:scale-[0.98] transition-all duration-200 shadow-md">
+            <Zap size={15} /> Tạo hàng loạt
+          </button>
+        </div>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-3 bg-white rounded-2xl border border-slate-100 p-4 shadow-[0_8px_30px_rgba(0,0,0,0.01)]">
-        <select value={filterMonth} onChange={(e) => setFilterMonth(e.target.value)} 
-          className="px-3.5 py-2 border border-slate-100 bg-slate-50/50 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none bg-white text-slate-700">
-          <option value="">Tất cả tháng</option>
+      {/* Filter Bar */}
+      <div className="bg-white p-4 rounded-[24px] border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex flex-wrap gap-3 items-center">
+        <select value={filterMonth} onChange={(e) => setFilterMonth(e.target.value)}
+          className="px-3.5 py-2 border border-slate-100 bg-slate-50/50 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none">
+          <option value="">Tất cả các tháng</option>
           {Array.from({length: 12}, (_, i) => <option key={i+1} value={i+1}>Tháng {i+1}</option>)}
         </select>
-        <input type="number" placeholder="Năm" value={filterYear} onChange={(e) => setFilterYear(e.target.value)}
-          className="w-24 px-3.5 py-2 border border-slate-100 bg-slate-50/50 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none text-slate-700" />
-        <select value={filterPaid} onChange={(e) => setFilterPaid(e.target.value)} 
-          className="px-3.5 py-2 border border-slate-100 bg-slate-50/50 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none bg-white text-slate-700">
+        <select value={filterYear} onChange={(e) => setFilterYear(e.target.value)}
+          className="px-3.5 py-2 border border-slate-100 bg-slate-50/50 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none">
+          <option value="">Tất cả các năm</option>
+          <option value={now.getFullYear() - 1}>{now.getFullYear() - 1}</option>
+          <option value={now.getFullYear()}>{now.getFullYear()}</option>
+          <option value={now.getFullYear() + 1}>{now.getFullYear() + 1}</option>
+        </select>
+        <select value={filterPaid} onChange={(e) => setFilterPaid(e.target.value)}
+          className="px-3.5 py-2 border border-slate-100 bg-slate-50/50 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none">
           <option value="">Tất cả trạng thái</option>
-          <option value="false">Chưa thu</option>
-          <option value="true">Đã thu</option>
+          <option value="true">Đã thanh toán</option>
+          <option value="false">Chưa thanh toán</option>
         </select>
         <button onClick={() => { setFilterMonth(''); setFilterYear(''); setFilterPaid(''); }}
           className="px-4 py-2 border border-slate-100 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200">
@@ -278,12 +301,52 @@ export default function InvoicesPage() {
                           <div className="text-[10px] text-slate-400 sm:hidden mt-0.5">{inv.tenant.name}</div>
                         </td>
                         <td className="px-2.5 py-3 sm:px-4 sm:py-4 font-medium text-slate-500 hidden sm:table-cell">{inv.tenant.name}</td>
-                        <td className="px-2.5 py-3 sm:px-4 sm:py-4 font-extrabold text-[#2E7D32]">{formatCurrency(inv.totalAmount)}</td>
+                        <td className="px-2.5 py-3 sm:px-4 sm:py-4">
+                          <div className="font-extrabold text-[#2E7D32]">{formatCurrency(inv.totalAmount)}</div>
+                          {inv.otherNote && (
+                            <div className="mt-1">
+                              {inv.otherNote.includes('Nợ cũ') ? (
+                                <span className="inline-block text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 px-1.5 py-0.5 rounded">
+                                  {inv.otherNote}
+                                </span>
+                              ) : inv.otherNote.includes('tiền thừa') || inv.otherNote.includes('Trừ tiền thừa') ? (
+                                <span className="inline-block text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-1.5 py-0.5 rounded">
+                                  {inv.otherNote}
+                                </span>
+                              ) : (
+                                <span className="inline-block text-[10px] font-medium text-slate-500 bg-slate-50 border border-slate-200/70 px-1.5 py-0.5 rounded truncate max-w-[160px]" title={inv.otherNote}>
+                                  {inv.otherNote}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </td>
                         <td className="px-2.5 py-3 sm:px-4 sm:py-4">
                           {inv.paid ? (
-                            <span className="inline-block text-[9px] px-2 py-0.5 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-100">
-                              Đã thu đủ
-                            </span>
+                            inv.paidAmount && inv.paidAmount > inv.totalAmount ? (
+                              <div className="space-y-0.5">
+                                <span className="inline-block text-[9px] px-2 py-0.5 rounded-full font-bold border bg-blue-50 text-blue-700 border-blue-200">
+                                  Thu thừa
+                                </span>
+                                <div className="text-[9px] text-slate-500 font-semibold">
+                                  Đã thu: {formatCurrency(inv.paidAmount)}
+                                </div>
+                                <div className="text-[9px] text-blue-600 font-bold">
+                                  Thừa: +{formatCurrency(inv.paidAmount - inv.totalAmount)}
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="space-y-0.5">
+                                <span className="inline-block text-[9px] px-2 py-0.5 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-100">
+                                  Đã thu đủ
+                                </span>
+                                {inv.paidAmount > 0 && (
+                                  <div className="text-[9px] text-slate-400 font-semibold">
+                                    Đã thu: {formatCurrency(inv.paidAmount)}
+                                  </div>
+                                )}
+                              </div>
+                            )
                           ) : inv.paidAmount > 0 ? (
                             <div className="space-y-0.5">
                               <span className="inline-block text-[9px] px-2 py-0.5 rounded-full font-bold border bg-amber-50 text-amber-700 border-amber-200">

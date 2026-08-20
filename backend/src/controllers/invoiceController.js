@@ -1,5 +1,5 @@
 const prisma = require('../config/db');
-const { calculateTotal } = require('../services/invoiceService');
+const { calculateTotal, calculateCarryoverBalance } = require('../services/invoiceService');
 const { parsePaymentInfo, buildVietQRString } = require('./pdfController');
 const QRCode = require('qrcode');
 const fs = require('fs');
@@ -93,19 +93,12 @@ exports.createInvoice = async (req, res, next) => {
     const start = periodStart ? new Date(periodStart) : new Date(year, month - 1, 1);
     const end = periodEnd ? new Date(periodEnd) : new Date(year, month, 0);
 
-    // Tính toán nợ cũ gối đầu từ tháng trước (nếu có)
+    // Tính toán nợ cũ hoặc trừ tiền thừa gối đầu từ tháng trước (nếu có)
     const lastInvoice = await prisma.invoice.findFirst({
       where: { roomId: room.id },
       orderBy: [{ year: 'desc' }, { month: 'desc' }],
     });
-    const unpaidBalance = lastInvoice && !lastInvoice.paid
-      ? (lastInvoice.totalAmount - (lastInvoice.paidAmount || 0))
-      : 0;
-
-    const finalOtherFees = Number(otherFees || 0) + unpaidBalance;
-    const finalOtherNote = unpaidBalance > 0
-      ? (otherNote ? `${otherNote} (Nợ cũ: +${unpaidBalance})` : `Nợ cũ: +${unpaidBalance}`)
-      : (otherNote || null);
+    const { finalOtherFees, finalOtherNote } = calculateCarryoverBalance(lastInvoice, otherFees, otherNote);
 
     const totalAmount = calculateTotal({
       baseRent: room.baseRent,
@@ -203,16 +196,8 @@ exports.bulkCreateInvoices = async (req, res, next) => {
       const electricityNow = (eNowStr !== undefined && eNowStr !== '') ? Number(eNowStr) : electricityPrev;
       const waterNow = (wNowStr !== undefined && wNowStr !== '') ? Number(wNowStr) : waterPrev;
 
-      // Tính toán nợ cũ gối đầu (nếu có)
-      const unpaidBalance = lastInvoice && !lastInvoice.paid
-        ? (lastInvoice.totalAmount - (lastInvoice.paidAmount || 0))
-        : 0;
-
-      const inputOtherFees = (otherFeesVal !== undefined && otherFeesVal !== '') ? Number(otherFeesVal) : 0;
-      const otherFees = inputOtherFees + unpaidBalance;
-      const otherNote = unpaidBalance > 0
-        ? (otherNoteVal ? `${otherNoteVal} (Nợ cũ: +${unpaidBalance})` : `Nợ cũ: +${unpaidBalance}`)
-        : (otherNoteVal || null);
+      // Tính toán nợ cũ hoặc trừ tiền thừa gối đầu (nếu có)
+      const { finalOtherFees, finalOtherNote } = calculateCarryoverBalance(lastInvoice, otherFeesVal, otherNoteVal);
 
       const totalAmount = calculateTotal({
         baseRent: room.baseRent,
@@ -223,7 +208,7 @@ exports.bulkCreateInvoices = async (req, res, next) => {
         waterNow,
         waterPrice: room.waterPrice,
         garbageFee: room.garbageFee,
-        otherFees,
+        otherFees: finalOtherFees,
         periodStart,
         periodEnd,
       });
@@ -243,8 +228,8 @@ exports.bulkCreateInvoices = async (req, res, next) => {
           waterNow,
           waterPrice: room.waterPrice,
           garbageFee: room.garbageFee,
-          otherFees,
-          otherNote,
+          otherFees: finalOtherFees,
+          otherNote: finalOtherNote,
           periodStart,
           periodEnd,
           totalAmount,

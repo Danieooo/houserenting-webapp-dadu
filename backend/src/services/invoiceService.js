@@ -32,7 +32,43 @@ const calculateTotal = ({
   const electricCost = (electricityNow - electricityPrev) * electricityPrice;
   const waterCost = (waterNow - waterPrev) * waterPrice;
 
-  return proRataRent + electricCost + waterCost + garbageFee + Number(otherFees);
+  const total = proRataRent + electricCost + waterCost + garbageFee + Number(otherFees);
+  return Math.max(0, total);
 };
 
-module.exports = { calculateTotal };
+/**
+ * Tính toán nợ cũ hoặc trừ tiền thừa từ hóa đơn trước
+ */
+const calculateCarryoverBalance = (lastInvoice, otherFees = 0, otherNote = '') => {
+  let unpaidBalance = 0;
+  if (lastInvoice) {
+    if (lastInvoice.paidAmount !== null && lastInvoice.paidAmount !== undefined) {
+      unpaidBalance = lastInvoice.totalAmount - Number(lastInvoice.paidAmount);
+    } else if (!lastInvoice.paid) {
+      unpaidBalance = lastInvoice.totalAmount;
+    } else {
+      unpaidBalance = 0;
+    }
+  }
+
+  const finalOtherFees = Number(otherFees || 0) + unpaidBalance;
+  let finalOtherNote = otherNote ? String(otherNote).trim() : '';
+
+  if (unpaidBalance > 0) {
+    const debtNote = `Nợ cũ: +${unpaidBalance}`;
+    finalOtherNote = finalOtherNote ? `${finalOtherNote} (${debtNote})` : debtNote;
+  } else if (unpaidBalance < 0) {
+    const excess = Math.abs(unpaidBalance);
+    const excessNote = `Trừ tiền thừa: -${excess}`;
+    finalOtherNote = finalOtherNote ? `${finalOtherNote} (${excessNote})` : excessNote;
+  }
+
+  return {
+    unpaidBalance,
+    finalOtherFees,
+    finalOtherNote: finalOtherNote || null,
+  };
+};
+
+module.exports = { calculateTotal, calculateCarryoverBalance };
+

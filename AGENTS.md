@@ -126,7 +126,20 @@ Dá»± Ã¡n hiá»‡n táº¡i Ä‘Æ°á»£c quáº£n lÃ½ nghiÃªm ng�
 
 ## 5. System Status & Milestone Progress (Trang thai he thong & Tien do)
 
-Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.6.0`):
+Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.6.1`):
+*   **Patch 1.6.1: Invoice Excess & Deficit Payment Visibility & Monthly Carryover**:
+    - **Hiển thị trực quan tại trang Danh sách Hóa đơn (`InvoicesPage`)**:
+      - Bổ sung huy hiệu trạng thái chuyên biệt: `Thu thừa` (màu xanh dương kèm `Đã thu: X` và `Thừa: +Y`), `Thu một phần` (màu vàng cam kèm `Đã thu: X` và `Còn thiếu: Y`), `Đã thu đủ` và `Chưa thu`.
+      - Hiển thị nhãn ghi chú nổi bật ngay dưới tổng tiền hóa đơn khi có khoản `Nợ cũ: +X` hoặc `Trừ tiền thừa: -X`.
+    - **Cơ chế gối đầu tự động trong backend (`calculateCarryoverBalance` trong `invoiceService.js`)**:
+      - Khi khách trả thừa ở tháng trước (ví dụ thừa 45.000đ ở tháng 7), hóa đơn tháng 8 sẽ tự động trừ số tiền thừa này vào tổng tiền (`otherFees = -45000`) và ghi chú `Trừ tiền thừa: -45000`.
+      - Khi khách trả thiếu ở tháng trước (nợ cũ), hệ thống tiếp tục tự động cộng dồn số tiền còn thiếu vào hóa đơn tháng sau (`Nợ cũ: +X`).
+    - **Hộp thoại Tạo hàng loạt (`BulkCreateDialog`)**:
+      - Hiển thị banner nhắc nhở số dư tháng trước cho từng phòng: `✨ Tháng M khách trả thừa: -X (tự trừ vào hóa đơn)` hoặc `⚠️ Tháng M khách còn nợ: +X (tự cộng vào hóa đơn)`.
+    - **Chi tiết hóa đơn & Thu tiền (`InvoiceDetailPage`)**:
+      - Bổ sung thông tin chi tiết về số tiền trả thừa và giải thích việc tự động trừ vào hóa đơn tháng tiếp theo.
+    - **Kiểm thử tự động**:
+      - Bổ sung unit test `src/services/invoiceService.test.js` kiểm tra toàn diện các trường hợp thừa, thiếu, trả đủ, nợ toàn phần và tính tổng tiền; toàn bộ backend tests và frontend build đều pass 100%.
 *   **Patch 1.6.0: Airbnb Teal Design System Upgrade**:
     - Áp dụng thành công hệ thống thiết kế Airbnb Design System từ `DESIGN.md` với màu chủ đạo **Xanh Ngọc Teal (`#0D9488`)**.
     - Thiết lập canvas mặc định trắng tinh khiết (`#FFFFFF`), chữ Ink (`#222222`), viền hairline (`#DDDDDD`), shadow nhẹ (`rgba(0,0,0,0.04)`).

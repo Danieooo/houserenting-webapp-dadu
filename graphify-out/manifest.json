@@ -1,8 +1,8 @@
 {
   "backend/package.json": {
-    "mtime": 1785143981.4317815,
-    "ast_hash": "fb0c48bcf0cf61464151ae81023ea404",
-    "semantic_hash": "fb0c48bcf0cf61464151ae81023ea404"
+    "mtime": 1787184206.738619,
+    "ast_hash": "9269dc83f88de85d1d3506356ae2ea90",
+    "semantic_hash": ""
   },
   "backend/prisma/migrations/20260422083451_init/migration.sql": {
     "mtime": 1784308587.3347688,
@@ -30,9 +30,9 @@
     "semantic_hash": "40667d2df428458a07f27ed7d582bed1"
   },
   "backend/prisma/seed.js": {
-    "mtime": 1785143122.9644904,
-    "ast_hash": "7fedc1f40d1473b7c6faf944aa6e4041",
-    "semantic_hash": "7fedc1f40d1473b7c6faf944aa6e4041"
+    "mtime": 1785478210.2028406,
+    "ast_hash": "d54e7293425c033b1792e80bc9b22a83",
+    "semantic_hash": ""
   },
   "backend/scripts/adminCredentialRotation.js": {
     "mtime": 1785143981.146857,
@@ -70,9 +70,9 @@
     "semantic_hash": "c808424b7e879c4d671bd64f84acf000"
   },
   "backend/src/controllers/invoiceController.js": {
-    "mtime": 1784308587.3356862,
-    "ast_hash": "4fe2b008ae105429fa09d7f9699554ff",
-    "semantic_hash": "4fe2b008ae105429fa09d7f9699554ff"
+    "mtime": 1787184185.8735409,
+    "ast_hash": "5b06b3560dd7fe882d5bc6cbb9c0cf91",
+    "semantic_hash": ""
   },
   "backend/src/controllers/pdfController.js": {
     "mtime": 1784308587.3358092,
@@ -85,9 +85,9 @@
     "semantic_hash": "8a05b7f0e999410c9b0b7160669b73a9"
   },
   "backend/src/controllers/roomController.js": {
-    "mtime": 1784308587.3359883,
-    "ast_hash": "c6c3905a2c042da0b03af5806f79babf",
-    "semantic_hash": "c6c3905a2c042da0b03af5806f79babf"
+    "mtime": 1787184192.7560823,
+    "ast_hash": "242aa68cc5972338a268e7b0b55d58e3",
+    "semantic_hash": ""
   },
   "backend/src/controllers/settingsController.js": {
     "mtime": 1784308587.3360457,
@@ -155,9 +155,9 @@
     "semantic_hash": "bf1118e295851bd8d6152c940e040b69"
   },
   "backend/src/services/invoiceService.js": {
-    "mtime": 1784308587.3371403,
-    "ast_hash": "51782cb762b8db460842012662711f90",
-    "semantic_hash": "51782cb762b8db460842012662711f90"
+    "mtime": 1787184170.839599,
+    "ast_hash": "b474b1b6ca2b0e96e9e11f9488302c1c",
+    "semantic_hash": ""
   },
   "backend/src/services/notificationService.js": {
     "mtime": 1784308587.3372028,
@@ -270,9 +270,9 @@
     "semantic_hash": "ca309787291810b2dd471e003d557ec6"
   },
   "frontend/src/layouts/AppLayout.jsx": {
-    "mtime": 1785477176.0698338,
-    "ast_hash": "fff0814cc3dfe541835094d9d91b9763",
-    "semantic_hash": "fff0814cc3dfe541835094d9d91b9763"
+    "mtime": 1785478558.4801548,
+    "ast_hash": "554e232b60a2d2b7ec75ac9392c54af4",
+    "semantic_hash": ""
   },
   "frontend/src/lib/utils.js": {
     "mtime": 1784308587.3456538,
@@ -290,19 +290,19 @@
     "semantic_hash": "1d938df7f96f4a384e76c27004f1ce23"
   },
   "frontend/src/pages/InvoiceDetailPage.jsx": {
-    "mtime": 1784308587.3459659,
-    "ast_hash": "3f08401f22a61b451ad683819e9d5792",
-    "semantic_hash": "3f08401f22a61b451ad683819e9d5792"
+    "mtime": 1787184263.0972106,
+    "ast_hash": "c17abfb9d59da9d5f7d664c2820beeb1",
+    "semantic_hash": ""
   },
   "frontend/src/pages/InvoicesPage.jsx": {
-    "mtime": 1784308587.3460512,
-    "ast_hash": "dd6320a35583db30a1708f8cf100c01e",
-    "semantic_hash": "dd6320a35583db30a1708f8cf100c01e"
+    "mtime": 1787184248.2678092,
+    "ast_hash": "e1a9d06044e19eebf409e5a4ae196dc5",
+    "semantic_hash": ""
   },
   "frontend/src/pages/LoginPage.jsx": {
-    "mtime": 1785477223.9923596,
-    "ast_hash": "00be5d2cf9140b7a670c64a5913bb9ae",
-    "semantic_hash": "00be5d2cf9140b7a670c64a5913bb9ae"
+    "mtime": 1785478195.0787036,
+    "ast_hash": "771dd5ff325ddc387abfb308a98cda18",
+    "semantic_hash": ""
   },
   "frontend/src/pages/RoomDetailPage.jsx": {
     "mtime": 1784308587.3462806,
@@ -375,13 +375,238 @@
     "semantic_hash": "7755216eaa4bf26c5547c41dae3ddf8e"
   },
   "start-local.sh": {
-    "mtime": 1784308770.71256,
-    "ast_hash": "1ebd0b87f8fa794c9eb740ba25da2a09",
-    "semantic_hash": "1ebd0b87f8fa794c9eb740ba25da2a09"
+    "mtime": 1785477434.099831,
+    "ast_hash": "ea06fc968ddb46d6b93c67d39fb532e1",
+    "semantic_hash": ""
   },
   "test-results/.last-run.json": {
     "mtime": 1784308587.3473175,
     "ast_hash": "ff6d5dab1dfd50cea584142bc288ce9e",
     "semantic_hash": "ff6d5dab1dfd50cea584142bc288ce9e"
+  },
+  "backend/src/services/invoiceService.test.js": {
+    "mtime": 1787184200.9385467,
+    "ast_hash": "d13f8443d4baa338ad089c2aad0b45d9",
+    "semantic_hash": ""
+  },
+  ".agents/rules/graphify.md": {
+    "mtime": 1785470566.4435441,
+    "ast_hash": "f1e53ecc9194573d3c28fc116c743a2e",
+    "semantic_hash": ""
+  },
+  ".agents/workflows/graphify.md": {
+    "mtime": 1785470566.4436727,
+    "ast_hash": "6d73634a678cf1e1c71930adf80bd1f0",
+    "semantic_hash": ""
+  },
+  ".github/workflows/daily-backup.yml": {
+    "mtime": 1785123354.2390003,
+    "ast_hash": "a5eeb7c7ccb6640704a9f8c5dd027729",
+    "semantic_hash": ""
+  },
+  ".github/workflows/deploy-backend.yml": {
+    "mtime": 1784308587.3313057,
+    "ast_hash": "e80a7c4980f192e86f1a6107a6b3d685",
+    "semantic_hash": ""
+  },
+  ".kiro/specs/architecture-refactoring/design.md": {
+    "mtime": 1785144028.1253588,
+    "ast_hash": "2b3546e02d5cc85d99a103e8649cc915",
+    "semantic_hash": ""
+  },
+  ".kiro/specs/architecture-refactoring/requirements.md": {
+    "mtime": 1785144028.028223,
+    "ast_hash": "0a98d6fdb2a44209cb7a04a5dc1d72f3",
+    "semantic_hash": ""
+  },
+  ".kiro/specs/architecture-refactoring/tasks.md": {
+    "mtime": 1785144328.7541468,
+    "ast_hash": "de3e359a7b7e8c5a4ba2523365a9333c",
+    "semantic_hash": ""
+  },
+  ".kiro/specs/house-renting-management/2026-06-08-tenant-contact-zalo-design.md": {
+    "mtime": 1784308587.3320942,
+    "ast_hash": "b1de557c845ea5a42b5133a1e13b5bb8",
+    "semantic_hash": ""
+  },
+  ".kiro/specs/house-renting-management/2026-07-27-google-drive-backup-auth-design.md": {
+    "mtime": 1785123150.4335938,
+    "ast_hash": "691354720fea22f69dc0ffe9d5f5002b",
+    "semantic_hash": ""
+  },
+  ".kiro/specs/house-renting-management/design.md": {
+    "mtime": 1785123150.2618184,
+    "ast_hash": "0ccd2dc9af04be953fb60c306b3fd922",
+    "semantic_hash": ""
+  },
+  ".kiro/specs/house-renting-management/requirements.md": {
+    "mtime": 1785123150.177969,
+    "ast_hash": "55598247f259f3e6acf8109ea19eb266",
+    "semantic_hash": ""
+  },
+  ".kiro/specs/house-renting-management/tasks.md": {
+    "mtime": 1785143166.325545,
+    "ast_hash": "f9ce50551bfafcb635f6dbb62818aa73",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1785477245.897345,
+    "ast_hash": "145945734b29f048cf537e488010b70c",
+    "semantic_hash": ""
+  },
+  "ARCHITECTURE_REVIEW.md": {
+    "mtime": 1785143166.518997,
+    "ast_hash": "5ff5262af7bb07bc2154b32e3f2add5d",
+    "semantic_hash": ""
+  },
+  "CHANGELOG.md": {
+    "mtime": 1785478566.8319955,
+    "ast_hash": "d5fa3a23d101f086156535f626cb6e60",
+    "semantic_hash": ""
+  },
+  "DESIGN.md": {
+    "mtime": 1785476950.420885,
+    "ast_hash": "3174258401bcc3aef52f35232f31203c",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1785143166.4214275,
+    "ast_hash": "3e62d090f6388ebdaf234fad613dc826",
+    "semantic_hash": ""
+  },
+  "backend/assets/fonts/README.md": {
+    "mtime": 1784308587.333626,
+    "ast_hash": "e3ae830f51f6f607d65bec3cf8f3e95c",
+    "semantic_hash": ""
+  },
+  "docs/deployment-steps.md": {
+    "mtime": 1784308587.3374481,
+    "ast_hash": "4cba4266d78529e16ef07bd3196ec198",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-06-08-tenant-contact-zalo.md": {
+    "mtime": 1785143166.6155062,
+    "ast_hash": "5a238622a553ba19716e595a77c7933e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-07-27-admin-credential-rotation.md": {
+    "mtime": 1785143901.9806318,
+    "ast_hash": "dfb6008552e3a8401e102be1ddc0c9d1",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-07-27-google-drive-backup-auth.md": {
+    "mtime": 1785123574.2968295,
+    "ast_hash": "d22e32ef7084c5fec4743f9fce602e53",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-07-27-remove-public-login-credentials.md": {
+    "mtime": 1785142848.8446722,
+    "ast_hash": "c08ee0167eae8fc7aa71886dcc9b9657",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-07-27-admin-credential-rotation-design.md": {
+    "mtime": 1785143901.8880835,
+    "ast_hash": "510a359ac6bca5b6f521e0df922d85fd",
+    "semantic_hash": ""
+  },
+  "frontend/index.html": {
+    "mtime": 1785477162.4830272,
+    "ast_hash": "beadde8fda08c2a2cc93a021b5ce7206",
+    "semantic_hash": ""
+  },
+  "render.yaml": {
+    "mtime": 1784308587.3470445,
+    "ast_hash": "914af3d6a1bbbfaa4dac84dfacc7de8e",
+    "semantic_hash": ""
+  },
+  "task.md": {
+    "mtime": 1785144328.8499784,
+    "ast_hash": "f750385cb0e5a0f33a7e10878efdcaa6",
+    "semantic_hash": ""
+  },
+  "backend/assets/qr_code.png": {
+    "mtime": 1784308587.3340807,
+    "ast_hash": "473fcfbcbe9f740964f8b7e9ac2d1bb7",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/128x128.png": {
+    "mtime": 1784308587.339269,
+    "ast_hash": "3a0071e4ad670fad0329d3a5e83d0bf9",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/128x128@2x.png": {
+    "mtime": 1784308587.339409,
+    "ast_hash": "eab2be12c5f8aeaf104a4695dd9171df",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/32x32.png": {
+    "mtime": 1784308587.3394608,
+    "ast_hash": "faf8ee6541b945b98db35239b8a75715",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/Square107x107Logo.png": {
+    "mtime": 1784308587.3396056,
+    "ast_hash": "d4bc38359e2c01daa08354c55fa4df7c",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/Square142x142Logo.png": {
+    "mtime": 1784308587.3397205,
+    "ast_hash": "1e9c0358705085439e5c989fcbd6e988",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/Square150x150Logo.png": {
+    "mtime": 1784308587.3398278,
+    "ast_hash": "084d20bce8096367fc694dfdf72c8ac5",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/Square284x284Logo.png": {
+    "mtime": 1784308587.3399737,
+    "ast_hash": "6a936fe84398f24b7a63a36bddfd58d7",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/Square30x30Logo.png": {
+    "mtime": 1784308587.340054,
+    "ast_hash": "011e9cb456309157a9fc78c978248e00",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/Square310x310Logo.png": {
+    "mtime": 1784308587.340215,
+    "ast_hash": "832231852e8e683e6aa2b690d194bdd2",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/Square44x44Logo.png": {
+    "mtime": 1784308587.3402963,
+    "ast_hash": "a06297a35014e770cc33756fafa3b3a8",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/Square71x71Logo.png": {
+    "mtime": 1784308587.3403974,
+    "ast_hash": "a3c80a0af688359094aa685881570eed",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/Square89x89Logo.png": {
+    "mtime": 1784308587.3404872,
+    "ast_hash": "9f91ee8e1c1232ebde61c64d7923038f",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/StoreLogo.png": {
+    "mtime": 1784308587.3405495,
+    "ast_hash": "387b412d411bbd532dd3302d3948bf0e",
+    "semantic_hash": ""
+  },
+  "frontend/src-tauri/icons/icon.png": {
+    "mtime": 1784308587.3417225,
+    "ast_hash": "9fdc4367276aafdd2c05ac214e9553c7",
+    "semantic_hash": ""
+  },
+  "frontend/src/assets/floria_banner.png": {
+    "mtime": 1784308587.3438036,
+    "ast_hash": "22fb12fe068da8a7cfa94cb0c8dbaa9a",
+    "semantic_hash": ""
+  },
+  "frontend/src/assets/login_banner.png": {
+    "mtime": 1785478066.972637,
+    "ast_hash": "5622e1233d9031d6bbe3847615496264",
+    "semantic_hash": ""
   }
 }

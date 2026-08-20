@@ -336,17 +336,29 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
 
           <div className="pt-4 space-y-2">
             {invoice.paid ? (
-              <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-100">
-                <CheckCircle2 size={14} className="text-emerald-600" /> Đã thu đủ {formatCurrency(invoice.paidAmount)} ({formatDate(invoice.paidDate)})
-              </span>
+              invoice.paidAmount && invoice.paidAmount > invoice.totalAmount ? (
+                <div className="space-y-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-blue-50 text-blue-700 border-blue-200">
+                    <CheckCircle2 size={14} className="text-blue-600" /> Đã thu (Thừa +{formatCurrency(invoice.paidAmount - invoice.totalAmount)}) ({formatDate(invoice.paidDate)})
+                  </span>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold px-1">
+                    <span className="text-slate-500">Đã thu: <strong className="text-slate-700">{formatCurrency(invoice.paidAmount)}</strong></span>
+                    <span className="text-blue-600">Khách trả thừa: <strong className="text-blue-700">+{formatCurrency(invoice.paidAmount - invoice.totalAmount)}</strong> (sẽ tự trừ vào tháng sau)</span>
+                  </div>
+                </div>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-100">
+                  <CheckCircle2 size={14} className="text-emerald-600" /> Đã thu đủ {formatCurrency(invoice.paidAmount || invoice.totalAmount)} ({formatDate(invoice.paidDate)})
+                </span>
+              )
             ) : invoice.paidAmount > 0 ? (
               <div className="space-y-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-amber-50 text-amber-700 border-amber-200">
                   <CheckCircle2 size={14} className="text-amber-600" /> Thu một phần (Chưa thu đủ)
                 </span>
-                <div className="flex gap-4 text-xs font-semibold px-1">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold px-1">
                   <span className="text-slate-500">Đã thu: <strong className="text-slate-700">{formatCurrency(invoice.paidAmount)}</strong> ({formatDate(invoice.paidDate)})</span>
-                  <span className="text-rose-600">Còn thiếu: <strong className="text-rose-700">{formatCurrency(invoice.totalAmount - invoice.paidAmount)}</strong></span>
+                  <span className="text-rose-600">Còn thiếu: <strong className="text-rose-700">{formatCurrency(invoice.totalAmount - invoice.paidAmount)}</strong> (sẽ tự cộng vào nợ cũ tháng sau)</span>
                 </div>
               </div>
             ) : (
@@ -534,8 +546,9 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
                   <p>Số tiền còn thiếu này sẽ được tự động ghi nhận làm **Nợ cũ** cộng vào hóa đơn của tháng tiếp theo khi bạn khởi tạo hóa đơn mới cho phòng này.</p>
                 </div>
               ) : Number(payAmountInput || 0) > invoice.totalAmount ? (
-                <div className="bg-blue-50 border border-blue-100 text-blue-700 rounded-xl p-3.5 text-xs">
-                  <span className="font-bold block">✨ Khách trả thừa: {formatCurrency(Number(payAmountInput || 0) - invoice.totalAmount)}</span>
+                <div className="bg-blue-50 border border-blue-100 text-blue-700 rounded-xl p-3.5 text-xs space-y-1.5">
+                  <span className="font-bold block">✨ Khách trả thừa: +{formatCurrency(Number(payAmountInput || 0) - invoice.totalAmount)}</span>
+                  <p>Số tiền thừa này sẽ được tự động ghi nhận và **trừ trực tiếp** vào hóa đơn của tháng tiếp theo khi bạn khởi tạo hóa đơn mới cho phòng này.</p>
                 </div>
               ) : (
                 <div className="bg-[#E8F5E9]/50 border border-emerald-100 text-[#2E7D32] rounded-xl p-3.5 text-xs">
