@@ -880,7 +880,7 @@
       "_origin": "ast",
       "id": "backend_src_config_db",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "db.js"
     },
     {
@@ -891,7 +891,7 @@
       "_origin": "ast",
       "id": "backend_src_config_db_prismaclient",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "{ prismaclient }"
     },
     {
@@ -901,7 +901,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "authcontroller.js"
     },
@@ -912,7 +912,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller_bcrypt",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "bcrypt"
     },
@@ -923,7 +923,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller_jwt",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "jwt"
     },
@@ -934,7 +934,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller_prisma",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "prisma"
     },
@@ -945,7 +945,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller_genaccesstoken",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "genaccesstoken()"
     },
@@ -956,7 +956,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller_genrefreshtoken",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "genrefreshtoken()"
     },
@@ -967,7 +967,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller_register",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "register()"
     },
@@ -978,7 +978,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller_login",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "login()"
     },
@@ -989,7 +989,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller_refresh",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "refresh()"
     },
@@ -1000,7 +1000,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller_logout",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "logout()"
     },
@@ -1011,7 +1011,7 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "backend_src_controllers_authcontroller_getme",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "getme()"
     },
@@ -1022,8 +1022,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "backend_src_controllers_dashboardcontroller",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "dashboardcontroller.js"
     },
     {
@@ -1033,8 +1033,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "backend_src_controllers_dashboardcontroller_prisma",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "prisma"
     },
     {
@@ -1044,8 +1044,8 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "backend_src_controllers_dashboardcontroller_getsummary",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "getsummary()"
     },
     {
@@ -1055,8 +1055,8 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "backend_src_controllers_dashboardcontroller_getunpaid",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "getunpaid()"
     },
     {
@@ -1066,8 +1066,8 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "backend_src_controllers_dashboardcontroller_getexpiring",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "getexpiring()"
     },
     {
@@ -1077,8 +1077,8 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "backend_src_controllers_dashboardcontroller_getrevenuechart",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "getrevenuechart()"
     },
     {
@@ -1088,8 +1088,8 @@
       "source_location": "L88",
       "_origin": "ast",
       "id": "backend_src_controllers_dashboardcontroller_getoccupancychart",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "getoccupancychart()"
     },
     {
@@ -1100,7 +1100,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_exportcontroller",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "exportcontroller.js"
     },
     {
@@ -1111,7 +1111,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_exportcontroller_prisma",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "prisma"
     },
     {
@@ -1122,7 +1122,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_exportcontroller_exportinvoicescsv",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "exportinvoicescsv()"
     },
     {
@@ -1661,7 +1661,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_roomcontroller",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "roomcontroller.js"
     },
     {
@@ -1672,7 +1672,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_roomcontroller_prisma",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "prisma"
     },
     {
@@ -1683,7 +1683,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_roomcontroller_getrooms",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "getrooms()"
     },
     {
@@ -1694,7 +1694,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_roomcontroller_getroom",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "getroom()"
     },
     {
@@ -1705,7 +1705,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_roomcontroller_createroom",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "createroom()"
     },
     {
@@ -1716,7 +1716,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_roomcontroller_updateroom",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "updateroom()"
     },
     {
@@ -1727,7 +1727,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_roomcontroller_deleteroom",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "deleteroom()"
     },
     {
@@ -1738,7 +1738,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_settingscontroller",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "settingscontroller.js"
     },
     {
@@ -1749,7 +1749,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_settingscontroller_prisma",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "prisma"
     },
     {
@@ -1760,7 +1760,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_settingscontroller_getsettings",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "getsettings()"
     },
     {
@@ -1771,7 +1771,7 @@
       "_origin": "ast",
       "id": "backend_src_controllers_settingscontroller_updatesettings",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "updatesettings()"
     },
     {
@@ -2046,7 +2046,7 @@
       "_origin": "ast",
       "id": "backend_src_middlewares_authmiddleware",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "authmiddleware.js"
     },
     {
@@ -2057,7 +2057,7 @@
       "_origin": "ast",
       "id": "backend_src_middlewares_authmiddleware_jwt",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "jwt"
     },
     {
@@ -2068,7 +2068,7 @@
       "_origin": "ast",
       "id": "backend_src_middlewares_authmiddleware_prisma",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "prisma"
     },
     {
@@ -2079,7 +2079,7 @@
       "_origin": "ast",
       "id": "backend_src_middlewares_authmiddleware_protect",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "protect()"
     },
     {
@@ -2122,7 +2122,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "backend_src_routes_authroutes",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "authroutes.js"
     },
@@ -2133,7 +2133,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "backend_src_routes_authroutes_express",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "express"
     },
@@ -2144,7 +2144,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "backend_src_routes_authroutes_router",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "router"
     },
@@ -2155,7 +2155,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "backend_src_routes_authroutes_register_login_refresh_logout_getme",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "{ register, login, refresh, logout, getme }"
     },
@@ -2166,7 +2166,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "backend_src_routes_authroutes_protect",
-      "community": 2,
+      "community": 13,
       "community_name": "authController.js",
       "norm_label": "protect"
     },
@@ -2177,8 +2177,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "backend_src_routes_dashboardroutes",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "dashboardroutes.js"
     },
     {
@@ -2188,8 +2188,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "backend_src_routes_dashboardroutes_express",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "express"
     },
     {
@@ -2199,8 +2199,8 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "backend_src_routes_dashboardroutes_router",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "router"
     },
     {
@@ -2210,8 +2210,8 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "backend_src_routes_dashboardroutes_protect",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "protect"
     },
     {
@@ -2221,8 +2221,8 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "backend_src_routes_dashboardroutes_getsummary_getunpaid_getexpiring_getrevenuechart_getoccupancychart",
-      "community": 13,
-      "community_name": "dashboardRoutes.js",
+      "community": 2,
+      "community_name": "db.js",
       "norm_label": "{ getsummary, getunpaid, getexpiring, getrevenuechart, getoccupancychart }"
     },
     {
@@ -2233,7 +2233,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_exportroutes",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "exportroutes.js"
     },
     {
@@ -2244,7 +2244,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_exportroutes_express",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "express"
     },
     {
@@ -2255,7 +2255,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_exportroutes_router",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "router"
     },
     {
@@ -2266,7 +2266,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_exportroutes_protect",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "protect"
     },
     {
@@ -2277,7 +2277,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_exportroutes_exportinvoicescsv",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "{ exportinvoicescsv }"
     },
     {
@@ -2354,7 +2354,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_roomroutes",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "roomroutes.js"
     },
     {
@@ -2365,7 +2365,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_roomroutes_express",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "express"
     },
     {
@@ -2376,7 +2376,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_roomroutes_router",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "router"
     },
     {
@@ -2387,7 +2387,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_roomroutes_protect",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "protect"
     },
     {
@@ -2398,7 +2398,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_roomroutes_getrooms_getroom_createroom_updateroom_deleteroom",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "{ getrooms, getroom, createroom, updateroom, deleteroom }"
     },
     {
@@ -2409,7 +2409,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_settingsroutes",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "settingsroutes.js"
     },
     {
@@ -2420,7 +2420,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_settingsroutes_express",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "express"
     },
     {
@@ -2431,7 +2431,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_settingsroutes_router",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "router"
     },
     {
@@ -2442,7 +2442,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_settingsroutes_protect",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "protect"
     },
     {
@@ -2453,7 +2453,7 @@
       "_origin": "ast",
       "id": "backend_src_routes_settingsroutes_getsettings_updatesettings",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "{ getsettings, updatesettings }"
     },
     {
@@ -2640,7 +2640,7 @@
       "_origin": "ast",
       "id": "backend_src_services_notificationservice",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "notificationservice.js"
     },
     {
@@ -2651,7 +2651,7 @@
       "_origin": "ast",
       "id": "backend_src_services_notificationservice_prisma",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "prisma"
     },
     {
@@ -2662,7 +2662,7 @@
       "_origin": "ast",
       "id": "backend_src_services_notificationservice_formatcurrency",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "formatcurrency()"
     },
     {
@@ -2673,7 +2673,7 @@
       "_origin": "ast",
       "id": "backend_src_services_notificationservice_sendinvoicewebhook",
       "community": 2,
-      "community_name": "authController.js",
+      "community_name": "db.js",
       "norm_label": "sendinvoicewebhook()"
     },
     {
@@ -8124,21 +8124,54 @@
       "norm_label": "changelog"
     },
     {
-      "label": "Changelog",
+      "label": "[1.6.2] - 2026-08-29",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L2",
+      "source_location": "L8",
       "_origin": "ast",
-      "id": "changelog_changelog_2",
+      "id": "changelog_1_6_2_2026_08_29",
       "community": 36,
       "community_name": "Changelog",
-      "norm_label": "changelog"
+      "norm_label": "[1.6.2] - 2026-08-29"
+    },
+    {
+      "label": "Added",
+      "file_type": "document",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "changelog_added",
+      "community": 36,
+      "community_name": "Changelog",
+      "norm_label": "added"
+    },
+    {
+      "label": "[1.6.1] - 2026-08-20",
+      "file_type": "document",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "changelog_1_6_1_2026_08_20",
+      "community": 36,
+      "community_name": "Changelog",
+      "norm_label": "[1.6.1] - 2026-08-20"
+    },
+    {
+      "label": "Added",
+      "file_type": "document",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "changelog_added_20",
+      "community": 36,
+      "community_name": "Changelog",
+      "norm_label": "added"
     },
     {
       "label": "[1.6.0] - 2026-07-31",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L9",
+      "source_location": "L34",
       "_origin": "ast",
       "id": "changelog_1_6_0_2026_07_31",
       "community": 36,
@@ -8149,7 +8182,7 @@
       "label": "Changed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L11",
+      "source_location": "L36",
       "_origin": "ast",
       "id": "changelog_changed",
       "community": 36,
@@ -8160,7 +8193,7 @@
       "label": "[1.5.3] - 2026-07-27",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L21",
+      "source_location": "L46",
       "_origin": "ast",
       "id": "changelog_1_5_3_2026_07_27",
       "community": 59,
@@ -8171,7 +8204,7 @@
       "label": "Security",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L23",
+      "source_location": "L48",
       "_origin": "ast",
       "id": "changelog_security",
       "community": 59,
@@ -8182,9 +8215,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L29",
+      "source_location": "L54",
       "_origin": "ast",
-      "id": "changelog_added",
+      "id": "changelog_added_54",
       "community": 59,
       "community_name": "[1.5.3] - 2026-07-27",
       "norm_label": "added"
@@ -8193,7 +8226,7 @@
       "label": "Verified",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L35",
+      "source_location": "L60",
       "_origin": "ast",
       "id": "changelog_verified",
       "community": 59,
@@ -8204,7 +8237,7 @@
       "label": "[1.5.2] - 2026-07-27",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L42",
+      "source_location": "L67",
       "_origin": "ast",
       "id": "changelog_1_5_2_2026_07_27",
       "community": 58,
@@ -8215,7 +8248,7 @@
       "label": "Fixed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L44",
+      "source_location": "L69",
       "_origin": "ast",
       "id": "changelog_fixed",
       "community": 58,
@@ -8226,9 +8259,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L50",
+      "source_location": "L75",
       "_origin": "ast",
-      "id": "changelog_added_50",
+      "id": "changelog_added_75",
       "community": 58,
       "community_name": "[1.5.2] - 2026-07-27",
       "norm_label": "added"
@@ -8237,9 +8270,9 @@
       "label": "Verified",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L55",
+      "source_location": "L80",
       "_origin": "ast",
-      "id": "changelog_verified_55",
+      "id": "changelog_verified_80",
       "community": 58,
       "community_name": "[1.5.2] - 2026-07-27",
       "norm_label": "verified"
@@ -8248,7 +8281,7 @@
       "label": "[1.5.1] - 2026-07-18",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L60",
+      "source_location": "L85",
       "_origin": "ast",
       "id": "changelog_1_5_1_2026_07_18",
       "community": 36,
@@ -8259,9 +8292,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L62",
+      "source_location": "L87",
       "_origin": "ast",
-      "id": "changelog_added_62",
+      "id": "changelog_added_87",
       "community": 36,
       "community_name": "Changelog",
       "norm_label": "added"
@@ -8270,7 +8303,7 @@
       "label": "[1.5.0] - 2026-07-10",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L65",
+      "source_location": "L90",
       "_origin": "ast",
       "id": "changelog_1_5_0_2026_07_10",
       "community": 62,
@@ -8281,9 +8314,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L67",
+      "source_location": "L92",
       "_origin": "ast",
-      "id": "changelog_added_67",
+      "id": "changelog_added_92",
       "community": 62,
       "community_name": "[1.5.0] - 2026-07-10",
       "norm_label": "added"
@@ -8292,9 +8325,9 @@
       "label": "Changed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L87",
+      "source_location": "L112",
       "_origin": "ast",
-      "id": "changelog_changed_87",
+      "id": "changelog_changed_112",
       "community": 62,
       "community_name": "[1.5.0] - 2026-07-10",
       "norm_label": "changed"
@@ -8303,7 +8336,7 @@
       "label": "[1.4.7] - 2026-07-09",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L113",
+      "source_location": "L138",
       "_origin": "ast",
       "id": "changelog_1_4_7_2026_07_09",
       "community": 57,
@@ -8314,9 +8347,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L115",
+      "source_location": "L140",
       "_origin": "ast",
-      "id": "changelog_added_115",
+      "id": "changelog_added_140",
       "community": 57,
       "community_name": "[1.4.7] - 2026-07-09",
       "norm_label": "added"
@@ -8325,9 +8358,9 @@
       "label": "Changed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L124",
+      "source_location": "L149",
       "_origin": "ast",
-      "id": "changelog_changed_124",
+      "id": "changelog_changed_149",
       "community": 57,
       "community_name": "[1.4.7] - 2026-07-09",
       "norm_label": "changed"
@@ -8336,7 +8369,7 @@
       "label": "Notes",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L134",
+      "source_location": "L159",
       "_origin": "ast",
       "id": "changelog_notes",
       "community": 57,
@@ -8347,7 +8380,7 @@
       "label": "[1.4.5] - 2026-05-31",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L137",
+      "source_location": "L162",
       "_origin": "ast",
       "id": "changelog_1_4_5_2026_05_31",
       "community": 36,
@@ -8358,9 +8391,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L139",
+      "source_location": "L164",
       "_origin": "ast",
-      "id": "changelog_added_139",
+      "id": "changelog_added_164",
       "community": 36,
       "community_name": "Changelog",
       "norm_label": "added"
@@ -8369,7 +8402,7 @@
       "label": "[1.4.4] - 2026-05-31",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L145",
+      "source_location": "L170",
       "_origin": "ast",
       "id": "changelog_1_4_4_2026_05_31",
       "community": 56,
@@ -8380,9 +8413,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L147",
+      "source_location": "L172",
       "_origin": "ast",
-      "id": "changelog_added_147",
+      "id": "changelog_added_172",
       "community": 56,
       "community_name": "[1.4.4] - 2026-05-31",
       "norm_label": "added"
@@ -8391,9 +8424,9 @@
       "label": "Fixed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L161",
+      "source_location": "L186",
       "_origin": "ast",
-      "id": "changelog_fixed_161",
+      "id": "changelog_fixed_186",
       "community": 56,
       "community_name": "[1.4.4] - 2026-05-31",
       "norm_label": "fixed"
@@ -8402,9 +8435,9 @@
       "label": "Verified",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L164",
+      "source_location": "L189",
       "_origin": "ast",
-      "id": "changelog_verified_164",
+      "id": "changelog_verified_189",
       "community": 56,
       "community_name": "[1.4.4] - 2026-05-31",
       "norm_label": "verified"
@@ -8413,7 +8446,7 @@
       "label": "[1.4.3] - 2026-05-31",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L168",
+      "source_location": "L193",
       "_origin": "ast",
       "id": "changelog_1_4_3_2026_05_31",
       "community": 55,
@@ -8424,9 +8457,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L170",
+      "source_location": "L195",
       "_origin": "ast",
-      "id": "changelog_added_170",
+      "id": "changelog_added_195",
       "community": 55,
       "community_name": "[1.4.3] - 2026-05-31",
       "norm_label": "added"
@@ -8435,9 +8468,9 @@
       "label": "Fixed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L179",
+      "source_location": "L204",
       "_origin": "ast",
-      "id": "changelog_fixed_179",
+      "id": "changelog_fixed_204",
       "community": 55,
       "community_name": "[1.4.3] - 2026-05-31",
       "norm_label": "fixed"
@@ -8446,9 +8479,9 @@
       "label": "Verified",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L183",
+      "source_location": "L208",
       "_origin": "ast",
-      "id": "changelog_verified_183",
+      "id": "changelog_verified_208",
       "community": 55,
       "community_name": "[1.4.3] - 2026-05-31",
       "norm_label": "verified"
@@ -8457,7 +8490,7 @@
       "label": "[1.4.2] - 2026-05-31",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L189",
+      "source_location": "L214",
       "_origin": "ast",
       "id": "changelog_1_4_2_2026_05_31",
       "community": 54,
@@ -8468,9 +8501,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L191",
+      "source_location": "L216",
       "_origin": "ast",
-      "id": "changelog_added_191",
+      "id": "changelog_added_216",
       "community": 54,
       "community_name": "[1.4.2] - 2026-05-31",
       "norm_label": "added"
@@ -8479,9 +8512,9 @@
       "label": "Fixed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L204",
+      "source_location": "L229",
       "_origin": "ast",
-      "id": "changelog_fixed_204",
+      "id": "changelog_fixed_229",
       "community": 54,
       "community_name": "[1.4.2] - 2026-05-31",
       "norm_label": "fixed"
@@ -8490,9 +8523,9 @@
       "label": "Verified",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L209",
+      "source_location": "L234",
       "_origin": "ast",
-      "id": "changelog_verified_209",
+      "id": "changelog_verified_234",
       "community": 54,
       "community_name": "[1.4.2] - 2026-05-31",
       "norm_label": "verified"
@@ -8501,7 +8534,7 @@
       "label": "[1.4.1] - 2026-05-31",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L215",
+      "source_location": "L240",
       "_origin": "ast",
       "id": "changelog_1_4_1_2026_05_31",
       "community": 53,
@@ -8512,9 +8545,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L217",
+      "source_location": "L242",
       "_origin": "ast",
-      "id": "changelog_added_217",
+      "id": "changelog_added_242",
       "community": 53,
       "community_name": "[1.4.1] - 2026-05-31",
       "norm_label": "added"
@@ -8523,9 +8556,9 @@
       "label": "Fixed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L223",
+      "source_location": "L248",
       "_origin": "ast",
-      "id": "changelog_fixed_223",
+      "id": "changelog_fixed_248",
       "community": 53,
       "community_name": "[1.4.1] - 2026-05-31",
       "norm_label": "fixed"
@@ -8534,9 +8567,9 @@
       "label": "Verified",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L233",
+      "source_location": "L258",
       "_origin": "ast",
-      "id": "changelog_verified_233",
+      "id": "changelog_verified_258",
       "community": 53,
       "community_name": "[1.4.1] - 2026-05-31",
       "norm_label": "verified"
@@ -8545,7 +8578,7 @@
       "label": "[1.4.0] - 2026-05-31",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L239",
+      "source_location": "L264",
       "_origin": "ast",
       "id": "changelog_1_4_0_2026_05_31",
       "community": 52,
@@ -8556,9 +8589,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L241",
+      "source_location": "L266",
       "_origin": "ast",
-      "id": "changelog_added_241",
+      "id": "changelog_added_266",
       "community": 52,
       "community_name": "[1.4.0] - 2026-05-31",
       "norm_label": "added"
@@ -8567,9 +8600,9 @@
       "label": "Changed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L254",
+      "source_location": "L279",
       "_origin": "ast",
-      "id": "changelog_changed_254",
+      "id": "changelog_changed_279",
       "community": 52,
       "community_name": "[1.4.0] - 2026-05-31",
       "norm_label": "changed"
@@ -8578,9 +8611,9 @@
       "label": "Verified",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L261",
+      "source_location": "L286",
       "_origin": "ast",
-      "id": "changelog_verified_261",
+      "id": "changelog_verified_286",
       "community": 52,
       "community_name": "[1.4.0] - 2026-05-31",
       "norm_label": "verified"
@@ -8589,7 +8622,7 @@
       "label": "[1.3.1] - 2026-05-30",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L267",
+      "source_location": "L292",
       "_origin": "ast",
       "id": "changelog_1_3_1_2026_05_30",
       "community": 46,
@@ -8600,9 +8633,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L269",
+      "source_location": "L294",
       "_origin": "ast",
-      "id": "changelog_added_269",
+      "id": "changelog_added_294",
       "community": 46,
       "community_name": "[1.3.1] - 2026-05-30",
       "norm_label": "added"
@@ -8611,9 +8644,9 @@
       "label": "Changed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L276",
+      "source_location": "L301",
       "_origin": "ast",
-      "id": "changelog_changed_276",
+      "id": "changelog_changed_301",
       "community": 46,
       "community_name": "[1.3.1] - 2026-05-30",
       "norm_label": "changed"
@@ -8622,9 +8655,9 @@
       "label": "Verified",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L286",
+      "source_location": "L311",
       "_origin": "ast",
-      "id": "changelog_verified_286",
+      "id": "changelog_verified_311",
       "community": 46,
       "community_name": "[1.3.1] - 2026-05-30",
       "norm_label": "verified"
@@ -8633,9 +8666,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L293",
+      "source_location": "L318",
       "_origin": "ast",
-      "id": "changelog_added_293",
+      "id": "changelog_added_318",
       "community": 46,
       "community_name": "[1.3.1] - 2026-05-30",
       "norm_label": "added"
@@ -8644,9 +8677,9 @@
       "label": "Changed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L302",
+      "source_location": "L327",
       "_origin": "ast",
-      "id": "changelog_changed_302",
+      "id": "changelog_changed_327",
       "community": 46,
       "community_name": "[1.3.1] - 2026-05-30",
       "norm_label": "changed"
@@ -8655,7 +8688,7 @@
       "label": "[1.2.0] - 2026-05-29",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L314",
+      "source_location": "L339",
       "_origin": "ast",
       "id": "changelog_1_2_0_2026_05_29",
       "community": 51,
@@ -8666,9 +8699,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L316",
+      "source_location": "L341",
       "_origin": "ast",
-      "id": "changelog_added_316",
+      "id": "changelog_added_341",
       "community": 51,
       "community_name": "[1.2.0] - 2026-05-29",
       "norm_label": "added"
@@ -8677,9 +8710,9 @@
       "label": "Changed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L326",
+      "source_location": "L351",
       "_origin": "ast",
-      "id": "changelog_changed_326",
+      "id": "changelog_changed_351",
       "community": 51,
       "community_name": "[1.2.0] - 2026-05-29",
       "norm_label": "changed"
@@ -8688,7 +8721,7 @@
       "label": "Added (Backend)",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L331",
+      "source_location": "L356",
       "_origin": "ast",
       "id": "changelog_added_backend",
       "community": 51,
@@ -8699,7 +8732,7 @@
       "label": "[1.1.0] - 2026-05-29",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L336",
+      "source_location": "L361",
       "_origin": "ast",
       "id": "changelog_1_1_0_2026_05_29",
       "community": 61,
@@ -8710,9 +8743,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L338",
+      "source_location": "L363",
       "_origin": "ast",
-      "id": "changelog_added_338",
+      "id": "changelog_added_363",
       "community": 61,
       "community_name": "[1.1.0] - 2026-05-29",
       "norm_label": "added"
@@ -8721,9 +8754,9 @@
       "label": "Fixed",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L353",
+      "source_location": "L378",
       "_origin": "ast",
-      "id": "changelog_fixed_353",
+      "id": "changelog_fixed_378",
       "community": 61,
       "community_name": "[1.1.0] - 2026-05-29",
       "norm_label": "fixed"
@@ -8732,7 +8765,7 @@
       "label": "[1.0.0] - 2026-04-22",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L360",
+      "source_location": "L385",
       "_origin": "ast",
       "id": "changelog_1_0_0_2026_04_22",
       "community": 36,
@@ -8743,9 +8776,9 @@
       "label": "Added",
       "file_type": "document",
       "source_file": "CHANGELOG.md",
-      "source_location": "L362",
+      "source_location": "L387",
       "_origin": "ast",
-      "id": "changelog_added_362",
+      "id": "changelog_added_387",
       "community": 36,
       "community_name": "Changelog",
       "norm_label": "added"
@@ -21278,21 +21311,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L2",
+      "source_location": "L385",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog",
-      "target": "changelog_changelog_2",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L360",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_0_0_2026_04_22",
       "confidence_score": 1.0
     },
@@ -21300,10 +21322,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L336",
+      "source_location": "L361",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_1_0_2026_05_29",
       "confidence_score": 1.0
     },
@@ -21311,10 +21333,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L314",
+      "source_location": "L339",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_2_0_2026_05_29",
       "confidence_score": 1.0
     },
@@ -21322,10 +21344,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L267",
+      "source_location": "L292",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_3_1_2026_05_30",
       "confidence_score": 1.0
     },
@@ -21333,10 +21355,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L239",
+      "source_location": "L264",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_4_0_2026_05_31",
       "confidence_score": 1.0
     },
@@ -21344,10 +21366,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L215",
+      "source_location": "L240",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_4_1_2026_05_31",
       "confidence_score": 1.0
     },
@@ -21355,10 +21377,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L189",
+      "source_location": "L214",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_4_2_2026_05_31",
       "confidence_score": 1.0
     },
@@ -21366,10 +21388,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L168",
+      "source_location": "L193",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_4_3_2026_05_31",
       "confidence_score": 1.0
     },
@@ -21377,10 +21399,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L145",
+      "source_location": "L170",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_4_4_2026_05_31",
       "confidence_score": 1.0
     },
@@ -21388,10 +21410,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L137",
+      "source_location": "L162",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_4_5_2026_05_31",
       "confidence_score": 1.0
     },
@@ -21399,10 +21421,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L113",
+      "source_location": "L138",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_4_7_2026_07_09",
       "confidence_score": 1.0
     },
@@ -21410,10 +21432,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L65",
+      "source_location": "L90",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_5_0_2026_07_10",
       "confidence_score": 1.0
     },
@@ -21421,10 +21443,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L60",
+      "source_location": "L85",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_5_1_2026_07_18",
       "confidence_score": 1.0
     },
@@ -21432,10 +21454,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L42",
+      "source_location": "L67",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_5_2_2026_07_27",
       "confidence_score": 1.0
     },
@@ -21443,10 +21465,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L21",
+      "source_location": "L46",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_5_3_2026_07_27",
       "confidence_score": 1.0
     },
@@ -21454,10 +21476,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L9",
+      "source_location": "L34",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_changelog_2",
+      "source": "changelog_changelog",
       "target": "changelog_1_6_0_2026_07_31",
       "confidence_score": 1.0
     },
@@ -21465,7 +21487,51 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L11",
+      "source_location": "L18",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_changelog",
+      "target": "changelog_1_6_1_2026_08_20",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_changelog",
+      "target": "changelog_1_6_2_2026_08_29",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_6_2_2026_08_29",
+      "target": "changelog_added",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_6_1_2026_08_20",
+      "target": "changelog_added_20",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L36",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_6_0_2026_07_31",
@@ -21476,18 +21542,18 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L29",
+      "source_location": "L54",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_5_3_2026_07_27",
-      "target": "changelog_added",
+      "target": "changelog_added_54",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L23",
+      "source_location": "L48",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_5_3_2026_07_27",
@@ -21498,7 +21564,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L35",
+      "source_location": "L60",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_5_3_2026_07_27",
@@ -21509,18 +21575,18 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L50",
+      "source_location": "L75",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_5_2_2026_07_27",
-      "target": "changelog_added_50",
+      "target": "changelog_added_75",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L44",
+      "source_location": "L69",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_5_2_2026_07_27",
@@ -21531,33 +21597,11 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L55",
+      "source_location": "L80",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_5_2_2026_07_27",
-      "target": "changelog_verified_55",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L62",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_5_1_2026_07_18",
-      "target": "changelog_added_62",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L67",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_5_0_2026_07_10",
-      "target": "changelog_added_67",
+      "target": "changelog_verified_80",
       "confidence_score": 1.0
     },
     {
@@ -21567,37 +21611,59 @@
       "source_location": "L87",
       "weight": 1.0,
       "_origin": "ast",
+      "source": "changelog_1_5_1_2026_07_18",
+      "target": "changelog_added_87",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L92",
+      "weight": 1.0,
+      "_origin": "ast",
       "source": "changelog_1_5_0_2026_07_10",
-      "target": "changelog_changed_87",
+      "target": "changelog_added_92",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L115",
+      "source_location": "L112",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_5_0_2026_07_10",
+      "target": "changelog_changed_112",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L140",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_4_7_2026_07_09",
-      "target": "changelog_added_115",
+      "target": "changelog_added_140",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L124",
+      "source_location": "L149",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_4_7_2026_07_09",
-      "target": "changelog_changed_124",
+      "target": "changelog_changed_149",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L134",
+      "source_location": "L159",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_4_7_2026_07_09",
@@ -21608,88 +21674,55 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L139",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_4_5_2026_05_31",
-      "target": "changelog_added_139",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L147",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_4_4_2026_05_31",
-      "target": "changelog_added_147",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L161",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_4_4_2026_05_31",
-      "target": "changelog_fixed_161",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
       "source_location": "L164",
       "weight": 1.0,
       "_origin": "ast",
+      "source": "changelog_1_4_5_2026_05_31",
+      "target": "changelog_added_164",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L172",
+      "weight": 1.0,
+      "_origin": "ast",
       "source": "changelog_1_4_4_2026_05_31",
-      "target": "changelog_verified_164",
+      "target": "changelog_added_172",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L170",
+      "source_location": "L186",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_4_4_2026_05_31",
+      "target": "changelog_fixed_186",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L189",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_4_4_2026_05_31",
+      "target": "changelog_verified_189",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L195",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_4_3_2026_05_31",
-      "target": "changelog_added_170",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L179",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_4_3_2026_05_31",
-      "target": "changelog_fixed_179",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L183",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_4_3_2026_05_31",
-      "target": "changelog_verified_183",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L191",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_4_2_2026_05_31",
-      "target": "changelog_added_191",
+      "target": "changelog_added_195",
       "confidence_score": 1.0
     },
     {
@@ -21699,7 +21732,7 @@
       "source_location": "L204",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_1_4_2_2026_05_31",
+      "source": "changelog_1_4_3_2026_05_31",
       "target": "changelog_fixed_204",
       "confidence_score": 1.0
     },
@@ -21707,121 +21740,99 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L209",
+      "source_location": "L208",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_4_3_2026_05_31",
+      "target": "changelog_verified_208",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L216",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_4_2_2026_05_31",
-      "target": "changelog_verified_209",
+      "target": "changelog_added_216",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L217",
+      "source_location": "L229",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_4_2_2026_05_31",
+      "target": "changelog_fixed_229",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L234",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_4_2_2026_05_31",
+      "target": "changelog_verified_234",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L242",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_4_1_2026_05_31",
-      "target": "changelog_added_217",
+      "target": "changelog_added_242",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L223",
+      "source_location": "L248",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_4_1_2026_05_31",
-      "target": "changelog_fixed_223",
+      "target": "changelog_fixed_248",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L233",
+      "source_location": "L258",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_4_1_2026_05_31",
-      "target": "changelog_verified_233",
+      "target": "changelog_verified_258",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L241",
+      "source_location": "L266",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_4_0_2026_05_31",
-      "target": "changelog_added_241",
+      "target": "changelog_added_266",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L254",
+      "source_location": "L279",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_4_0_2026_05_31",
-      "target": "changelog_changed_254",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L261",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_4_0_2026_05_31",
-      "target": "changelog_verified_261",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L269",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_3_1_2026_05_30",
-      "target": "changelog_added_269",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L293",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_3_1_2026_05_30",
-      "target": "changelog_added_293",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L276",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_3_1_2026_05_30",
-      "target": "changelog_changed_276",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CHANGELOG.md",
-      "source_location": "L302",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "changelog_1_3_1_2026_05_30",
-      "target": "changelog_changed_302",
+      "target": "changelog_changed_279",
       "confidence_score": 1.0
     },
     {
@@ -21831,7 +21842,7 @@
       "source_location": "L286",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_1_3_1_2026_05_30",
+      "source": "changelog_1_4_0_2026_05_31",
       "target": "changelog_verified_286",
       "confidence_score": 1.0
     },
@@ -21839,18 +21850,73 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L316",
+      "source_location": "L294",
       "weight": 1.0,
       "_origin": "ast",
-      "source": "changelog_1_2_0_2026_05_29",
-      "target": "changelog_added_316",
+      "source": "changelog_1_3_1_2026_05_30",
+      "target": "changelog_added_294",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L331",
+      "source_location": "L318",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_3_1_2026_05_30",
+      "target": "changelog_added_318",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L301",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_3_1_2026_05_30",
+      "target": "changelog_changed_301",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L327",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_3_1_2026_05_30",
+      "target": "changelog_changed_327",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L311",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_3_1_2026_05_30",
+      "target": "changelog_verified_311",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L341",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "changelog_1_2_0_2026_05_29",
+      "target": "changelog_added_341",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L356",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_2_0_2026_05_29",
@@ -21861,44 +21927,44 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L326",
+      "source_location": "L351",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_2_0_2026_05_29",
-      "target": "changelog_changed_326",
+      "target": "changelog_changed_351",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L338",
+      "source_location": "L363",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_1_0_2026_05_29",
-      "target": "changelog_added_338",
+      "target": "changelog_added_363",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L353",
+      "source_location": "L378",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_1_0_2026_05_29",
-      "target": "changelog_fixed_353",
+      "target": "changelog_fixed_378",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CHANGELOG.md",
-      "source_location": "L362",
+      "source_location": "L387",
       "weight": 1.0,
       "_origin": "ast",
       "source": "changelog_1_0_0_2026_04_22",
-      "target": "changelog_added_362",
+      "target": "changelog_added_387",
       "confidence_score": 1.0
     },
     {
@@ -22849,5 +22915,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "e6e9ad8f49c8efd8efc6d6006789a8c7af873701"
+  "built_at_commit": "217ffa4c0ac15b2c6b46b26896cae69a4f066005"
 }

@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "House Renting App - Runtime Architecture",
+    "output": "docs/diagrams/runtime-architecture.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "web-traffic",
+        "label": "Client Traffic & API Flow",
+        "focus": ["browser", "vercel_spa", "render_api", "prisma_orm", "neon_db"],
+        "note": "Tra cứu và quản lý phòng, khách thuê, tính tiền hóa đơn qua REST API."
+      },
+      {
+        "id": "billing-media",
+        "label": "Billing & Media Storage",
+        "focus": ["render_api", "pdf_vietqr", "cloudinary_svc"],
+        "note": "Tạo hóa đơn PDF tiếng Việt kèm mã VietQR và lưu trữ ảnh hợp đồng trên Cloudinary."
+      },
+      {
+        "id": "data-backup",
+        "label": "Data Layer & Automated Backup",
+        "focus": ["prisma_orm", "neon_db", "gdrive_backup"],
+        "note": "Cơ sở dữ liệu Neon Serverless PostgreSQL và tiến trình sao lưu tự động lên Google Drive."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Landlord Client",
+      "sublabel": "Browser (Desktop / Mobile)",
+      "pos": [50, 220],
+      "size": [140, 64]
+    },
+    {
+      "id": "vercel_spa",
+      "type": "frontend",
+      "label": "Frontend SPA",
+      "sublabel": "React 18 + Zustand + TanStack",
+      "brand": "vercel",
+      "tag": "Airbnb Teal UI",
+      "pos": [260, 220],
+      "size": [150, 64]
+    },
+    {
+      "id": "render_api",
+      "type": "backend",
+      "label": "Backend REST API",
+      "sublabel": "Node.js Express :5000",
+      "tag": "JWT + RateLimit",
+      "pos": [480, 220],
+      "size": [150, 64]
+    },
+    {
+      "id": "pdf_vietqr",
+      "type": "backend",
+      "label": "Invoice & QR Engine",
+      "sublabel": "pdf-lib + VietQR Generator",
+      "tag": "Unicode Font",
+      "pos": [480, 360],
+      "size": [150, 64]
+    },
+    {
+      "id": "prisma_orm",
+      "type": "database",
+      "label": "Prisma ORM",
+      "sublabel": "Schema & Query Client",
+      "brand": "prisma",
+      "tag": "Data Access Layer",
+      "pos": [700, 220],
+      "size": [140, 64]
+    },
+    {
+      "id": "cloudinary_svc",
+      "type": "cloud",
+      "label": "Cloudinary CDN",
+      "sublabel": "Media Asset Storage",
+      "brand": "cloudinary",
+      "tag": "Contracts & IDs",
+      "pos": [700, 360],
+      "size": [140, 64]
+    },
+    {
+      "id": "neon_db",
+      "type": "database",
+      "label": "Neon PostgreSQL",
+      "sublabel": "Serverless DB Instance",
+      "brand": "postgresql",
+      "tag": "SSL Pooled",
+      "pos": [920, 220],
+      "size": [140, 64]
+    },
+    {
+      "id": "gdrive_backup",
+      "type": "cloud",
+      "label": "Google Drive",
+      "sublabel": "OAuth2 Snapshot Storage",
+      "brand": "google-cloud",
+      "tag": "Daily 02:00 AM ICT",
+      "pos": [920, 80],
+      "size": [140, 64]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Vercel Edge Platform",
+      "wraps": ["vercel_spa"]
+    },
+    {
+      "kind": "security-group",
+      "label": "Render Web Service Hosting",
+      "wraps": ["render_api", "pdf_vietqr", "prisma_orm"]
+    },
+    {
+      "kind": "region",
+      "label": "Managed Cloud Services",
+      "wraps": ["neon_db", "cloudinary_svc", "gdrive_backup"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "client-to-spa",
+      "from": "browser",
+      "to": "vercel_spa",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "spa-to-api",
+      "from": "vercel_spa",
+      "to": "render_api",
+      "label": "REST / JSON",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-to-prisma",
+      "from": "render_api",
+      "to": "prisma_orm",
+      "label": "ORM Queries"
+    },
+    {
+      "id": "prisma-to-neon",
+      "from": "prisma_orm",
+      "to": "neon_db",
+      "label": "PostgreSQL SSL",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-to-pdf",
+      "from": "render_api",
+      "to": "pdf_vietqr",
+      "label": "PDF & VietQR",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDx": -42,
+      "labelDy": 38
+    },
+    {
+      "id": "api-to-cloudinary",
+      "from": "render_api",
+      "to": "cloudinary_svc",
+      "label": "Upload Media",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "db-to-backup",
+      "from": "neon_db",
+      "to": "gdrive_backup",
+      "label": "Daily Snapshot",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Frontend (Vercel)",
+      "items": [
+        "Vite + React 18 SPA với Airbnb Teal Design System",
+        "Zustand quản lý Authentication & Token Store",
+        "TanStack Query v5 cache & sync dữ liệu thời gian thực"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Backend (Render)",
+      "items": [
+        "Express REST API với JWT Auth & Rate Limiting",
+        "Tự động tính tiền điện nước, nợ cũ, gối đầu tiền thừa",
+        "Tạo hóa đơn PDF chuẩn tiếng Việt kèm mã VietQR tự động"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Data & Cloud Services",
+      "items": [
+        "Neon Serverless PostgreSQL lưu trữ dữ liệu an toàn",
+        "Cloudinary CDN quản lý hình ảnh CCCD và hợp đồng thuê",
+        "GitHub Actions tự động sao lưu định kỳ lên Google Drive cá nhân"
+      ]
+    }
+  ]
+}

@@ -126,7 +126,14 @@ Dá»± Ã¡n hiá»‡n táº¡i Ä‘Æ°á»£c quáº£n lÃ½ nghiÃªm ng�
 
 ## 5. System Status & Milestone Progress (Trang thai he thong & Tien do)
 
-Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.6.1`):
+Hien tai he thong da hoan thanh xuat sac dot cai tien moi nhat (Phien ban `1.6.2`):
+*   **Patch 1.6.2: Archify Runtime Architecture & CI/CD Sequence Diagrams**:
+    - **Sơ đồ kiến trúc Runtime (`docs/diagrams/runtime-architecture.html`)**:
+      - Mô hình hóa chuẩn xác toàn bộ hệ sinh thái: Trình duyệt chủ trọ (Client Browser), Frontend SPA trên Vercel (React 18, Zustand, TanStack Query, Airbnb Teal UI), Backend API trên Render (Express.js, JWT, RateLimit), Prisma ORM, Neon PostgreSQL Serverless, Cloudinary Media CDN, PDF-lib / VietQR Engine, và Google Drive Backup.
+      - Vượt qua toàn bộ 9 tiêu chí kiểm tra Showcase của Archify và xác thực hiển thị trực quan (visual-check) trên mọi kích thước màn hình desktop (1440x900, 1600x1000, 1920x1080, 2048x1320) ở cả giao diện Sáng (Light) và Tối (Dark).
+    - **Sơ đồ luồng CI/CD & Deployment Sequence (`docs/diagrams/cicd-sequence.html`)**:
+      - Mô hình hóa chu trình phân phối hoàn chỉnh: Git Push -> GitHub Actions CI -> Trigger Render Deploy Hook & Vercel Edge Build -> Tự động chạy Prisma migration lên Neon Serverless trước khi khởi động Express server -> Kiểm thử tính toàn vẹn với endpoint `/api/health` -> Cron sao lưu snapshot database tự động mỗi 02:00 AM hàng ngày lên Google Drive cá nhân.
+      - Đạt 100% showcase acceptance và visual-check containment hoàn hảo.
 *   **Patch 1.6.1: Invoice Excess & Deficit Payment Visibility & Monthly Carryover**:
     - **Hiển thị trực quan tại trang Danh sách Hóa đơn (`InvoicesPage`)**:
       - Bổ sung huy hiệu trạng thái chuyên biệt: `Thu thừa` (màu xanh dương kèm `Đã thu: X` và `Thừa: +Y`), `Thu một phần` (màu vàng cam kèm `Đã thu: X` và `Còn thiếu: Y`), `Đã thu đủ` và `Chưa thu`.

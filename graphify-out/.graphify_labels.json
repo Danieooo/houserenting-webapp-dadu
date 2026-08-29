@@ -1,7 +1,7 @@
 {
   "0": "api.js",
   "1": "invoiceController.js",
-  "2": "authController.js",
+  "2": "db.js",
   "3": "dependencies",
   "4": "tenantController.js",
   "5": "devDependencies",
@@ -12,7 +12,7 @@
   "10": "Components",
   "11": "Nhóm P3 — Cải tiến cấu trúc",
   "12": "seed.js",
-  "13": "dashboardRoutes.js",
+  "13": "authController.js",
   "14": "index.js",
   "15": "backup-to-gdrive.js",
   "16": "auth.js",

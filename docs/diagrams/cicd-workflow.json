@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "House Renting App - CI/CD & Deployment Workflow",
+    "output": "docs/diagrams/cicd-workflow.html",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "viewBox": [1120, 580],
+    "views": [
+      {
+        "id": "backend-deploy-flow",
+        "label": "Backend & Database Deploy",
+        "focus": ["git_push", "gh_trigger", "render_hook", "prisma_migrate", "render_start", "health_check"],
+        "note": "Luồng kích hoạt webhook Render, tự động sinh Prisma client và áp dụng migration lên Neon."
+      },
+      {
+        "id": "frontend-deploy-flow",
+        "label": "Frontend Vercel Deploy",
+        "focus": ["git_push", "vercel_build", "health_check"],
+        "note": "Vercel tự động build Vite SPA và phân phối ra mạng Edge CDN toàn cầu."
+      },
+      {
+        "id": "daily-backup-flow",
+        "label": "Automated Daily Backup",
+        "focus": ["cron_schedule", "backup_job", "gdrive_upload"],
+        "note": "GitHub Actions cron tự động trích xuất snapshot dữ liệu PostgreSQL và upload lên Google Drive."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "developer", "label": "Developer & Git" },
+    { "id": "github_actions", "label": "GitHub Actions CI" },
+    { "id": "backend_deploy", "label": "Render Backend & Database" },
+    { "id": "frontend_deploy", "label": "Vercel Frontend Edge" },
+    { "id": "maintenance", "label": "Daily Maintenance" },
+    { "id": "exceptions", "label": "Failure & Recovery", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "phase_code", "label": "Code & Trigger", "fromCol": 0, "toCol": 1 },
+    { "id": "phase_build", "label": "Build & Migration", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "phase_deploy", "label": "Deploy & Verify", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "group_ci", "label": "CI Trigger Gate", "lane": "github_actions", "fromCol": 1, "toCol": 2, "variant": "emphasis" },
+    { "id": "group_prod", "label": "Production Host", "lane": "backend_deploy", "fromCol": 3, "toCol": 4, "variant": "default" },
+    { "id": "group_backup", "label": "Cloud Backup Pipeline", "lane": "maintenance", "fromCol": 0, "toCol": 2, "variant": "security" }
+  ],
+  "mainPath": ["git_push", "gh_trigger", "render_hook", "prisma_migrate", "render_start", "health_check"],
+  "nodes": [
+    {
+      "id": "git_push",
+      "lane": "developer",
+      "col": 0,
+      "type": "frontend",
+      "label": "Git Push",
+      "sublabel": "origin/main",
+      "tag": "Commit Hook",
+      "width": 104
+    },
+    {
+      "id": "gh_trigger",
+      "lane": "github_actions",
+      "col": 1,
+      "type": "security",
+      "label": "GitHub CI",
+      "sublabel": "deploy-backend.yml",
+      "brand": "github-actions",
+      "tag": "Workflow CI",
+      "width": 108
+    },
+    {
+      "id": "render_hook",
+      "lane": "github_actions",
+      "col": 2,
+      "type": "backend",
+      "label": "Render Hook",
+      "sublabel": "POST Webhook",
+      "tag": "Webhook",
+      "width": 104
+    },
+    {
+      "id": "prisma_migrate",
+      "lane": "backend_deploy",
+      "col": 3,
+      "type": "database",
+      "label": "Prisma Migrate",
+      "sublabel": "migrate deploy",
+      "brand": "prisma",
+      "tag": "DB Migration",
+      "width": 110
+    },
+    {
+      "id": "render_start",
+      "lane": "backend_deploy",
+      "col": 4,
+      "type": "cloud",
+      "label": "Render Server",
+      "sublabel": "Express Live :5000",
+      "tag": "Production",
+      "width": 108
+    },
+    {
+      "id": "vercel_build",
+      "lane": "frontend_deploy",
+      "col": 4,
+      "type": "frontend",
+      "label": "Vercel Build",
+      "sublabel": "Vite SPA -> CDN",
+      "brand": "vercel",
+      "tag": "Edge CDN",
+      "width": 104
+    },
+    {
+      "id": "health_check",
+      "lane": "frontend_deploy",
+      "col": 5,
+      "type": "security",
+      "label": "Health Check",
+      "sublabel": "GET /api/health",
+      "tag": "Smoke Passed",
+      "width": 104
+    },
+    {
+      "id": "cron_schedule",
+      "lane": "maintenance",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Daily Cron",
+      "sublabel": "02:00 AM ICT",
+      "tag": "Schedule",
+      "width": 104
+    },
+    {
+      "id": "backup_job",
+      "lane": "maintenance",
+      "col": 1,
+      "type": "database",
+      "label": "DB Dump",
+      "sublabel": "pg snapshot",
+      "brand": "postgresql",
+      "tag": "Postgres Dump",
+      "width": 104
+    },
+    {
+      "id": "gdrive_upload",
+      "lane": "maintenance",
+      "col": 2,
+      "type": "cloud",
+      "label": "Google Drive",
+      "sublabel": "OAuth2 upload",
+      "brand": "google-cloud",
+      "tag": "Encrypted Archive",
+      "width": 104
+    },
+    {
+      "id": "deploy_failed",
+      "lane": "exceptions",
+      "col": 3,
+      "type": "security",
+      "label": "Deploy Failed",
+      "sublabel": "Stop & Rollback",
+      "tag": "Fail-Safe",
+      "width": 104
+    }
+  ],
+  "edges": [
+    {
+      "from": "git_push",
+      "to": "gh_trigger",
+      "label": "push",
+      "variant": "emphasis",
+      "route": "drop",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "git_push",
+      "to": "vercel_build",
+      "label": "auto-deploy",
+      "variant": "dashed",
+      "route": "outside-right",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "from": "gh_trigger",
+      "to": "render_hook"
+    },
+    {
+      "from": "render_hook",
+      "to": "prisma_migrate",
+      "variant": "emphasis",
+      "route": "drop",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "prisma_migrate",
+      "to": "render_start"
+    },
+    {
+      "from": "render_start",
+      "to": "health_check",
+      "label": "ready",
+      "variant": "emphasis",
+      "route": "drop",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "vercel_build",
+      "to": "health_check"
+    },
+    {
+      "from": "cron_schedule",
+      "to": "backup_job"
+    },
+    {
+      "from": "backup_job",
+      "to": "gdrive_upload",
+      "label": "upload",
+      "variant": "dashed"
+    },
+    {
+      "from": "prisma_migrate",
+      "to": "deploy_failed",
+      "label": "error",
+      "variant": "security",
+      "role": "error",
+      "route": "drop",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Continuous Deployment (Render & Vercel)",
+      "items": [
+        "Push vào main tự động kích hoạt Render Deploy Hook qua GitHub Actions",
+        "Render chạy build, sinh Prisma client và chạy migrate deploy vào Neon DB",
+        "Vercel tự động build Vite SPA và xuất bản lên CDN Edge"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Automated Maintenance (Google Drive)",
+      "items": [
+        "GitHub Actions chạy cron hàng ngày vào lúc 02:00 sáng (giờ VN)",
+        "Trích xuất toàn bộ bảng dữ liệu PostgreSQL trên Neon Serverless",
+        "Xác thực OAuth2 cá nhân và tải file backup nén lên Google Drive"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Fail-Safe & Smoke Test",
+      "items": [
+        "Kiểm thử tính toàn vẹn với endpoint /api/health trả về status: ok",
+        "Dừng tiến trình và rollback an toàn nếu migration database gặp lỗi",
+        "Cách ly bảo mật API keys và credentials thông qua GitHub Secrets"
+      ]
+    }
+  ]
+}

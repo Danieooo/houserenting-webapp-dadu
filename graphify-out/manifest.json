@@ -450,8 +450,8 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1785477245.897345,
-    "ast_hash": "145945734b29f048cf537e488010b70c",
+    "mtime": 1787979400.9602098,
+    "ast_hash": "fdb427338a15b908bf2ddab02c222ace",
     "semantic_hash": ""
   },
   "ARCHITECTURE_REVIEW.md": {
@@ -460,8 +460,8 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1785478566.8319955,
-    "ast_hash": "d5fa3a23d101f086156535f626cb6e60",
+    "mtime": 1787979392.0808997,
+    "ast_hash": "e3c60b94861cc265814041164850bd91",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -607,6 +607,91 @@
   "frontend/src/assets/login_banner.png": {
     "mtime": 1785478066.972637,
     "ast_hash": "5622e1233d9031d6bbe3847615496264",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/cicd-sequence.json": {
+    "mtime": 1787979377.7420232,
+    "ast_hash": "c8d099edf50ba85687e41d5a83cb1dc6",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/cicd-sequence.visual-check.json": {
+    "mtime": 1787979387.3063672,
+    "ast_hash": "f936e941b34a14392aa40594ce1a589a",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/cicd-workflow.json": {
+    "mtime": 1787979274.6735775,
+    "ast_hash": "3bf3ae456ed5a4323c8395b753bc2e00",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/runtime-architecture.json": {
+    "mtime": 1787979242.5047982,
+    "ast_hash": "3870781966d3a40c2628f114b487f1a4",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/runtime-architecture.visual-check.json": {
+    "mtime": 1787979253.1187732,
+    "ast_hash": "5932ae7c319c9dfbbd1e408c349a6a81",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/cicd-sequence.html": {
+    "mtime": 1787979382.808212,
+    "ast_hash": "52e613b1af62d51f03ba2b8413d8adbf",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/cicd-sequence.visual-check.html": {
+    "mtime": 1787979387.3060741,
+    "ast_hash": "79f72081c569fdc5ede25f504928ef7e",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/runtime-architecture.html": {
+    "mtime": 1787979248.2982712,
+    "ast_hash": "8a4e09f0498f640bd7b7f57fb22b5693",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/runtime-architecture.visual-check.html": {
+    "mtime": 1787979253.1185105,
+    "ast_hash": "dba72bf0620fee9de7a08880c6a9536b",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/cicd-sequence.visual-check.1440x900.dark.png": {
+    "mtime": 1787979386.981077,
+    "ast_hash": "9e14837a7736567be26d0e7fe93c3e2f",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/cicd-sequence.visual-check.1440x900.light.png": {
+    "mtime": 1787979385.8077729,
+    "ast_hash": "e6dafa4b9d3f20f126a173fb6f44a6ff",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/cicd-sequence.visual-check.2048x1320.dark.png": {
+    "mtime": 1787979387.3049679,
+    "ast_hash": "a6956b02f7333a479ef0c04d56eccf74",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/cicd-sequence.visual-check.2048x1320.light.png": {
+    "mtime": 1787979386.6788447,
+    "ast_hash": "f5b92ec5c331cad7caf2d60d29a6f35c",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/runtime-architecture.visual-check.1440x900.dark.png": {
+    "mtime": 1787979252.8317957,
+    "ast_hash": "cf1b1bf08a41d09c358da30ae21302b7",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/runtime-architecture.visual-check.1440x900.light.png": {
+    "mtime": 1787979251.6492302,
+    "ast_hash": "06ab9d0febad3ecc03479e5aeef31f08",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/runtime-architecture.visual-check.2048x1320.dark.png": {
+    "mtime": 1787979253.11757,
+    "ast_hash": "1f5dad3ec915bdf733b2af26cb52c033",
+    "semantic_hash": ""
+  },
+  "docs/diagrams/runtime-architecture.visual-check.2048x1320.light.png": {
+    "mtime": 1787979252.5281382,
+    "ast_hash": "fe3fbd1752b0fc5f5ba27b4d45893e6d",
     "semantic_hash": ""
   }
 }

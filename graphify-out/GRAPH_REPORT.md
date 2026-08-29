@@ -1,23 +1,23 @@
-# Graph Report - houserenting-webapp-dadu  (2026-08-20)
+# Graph Report - houserenting-webapp-dadu  (2026-08-29)
 
 ## Corpus Check
-- 101 files · ~137,986 words
+- 106 files · ~308,060 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 889 nodes · 1147 edges · 67 communities (60 shown, 7 thin omitted)
+- 892 nodes · 1150 edges · 67 communities (60 shown, 7 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.66)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e6e9ad8f`
+- Built from commit: `217ffa4c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - api.js
 - invoiceController.js
-- authController.js
+- db.js
 - dependencies
 - tenantController.js
 - devDependencies
@@ -28,7 +28,7 @@
 - Components
 - Nhóm P3 — Cải tiến cấu trúc
 - seed.js
-- dashboardRoutes.js
+- authController.js
 - index.js
 - backup-to-gdrive.js
 - auth.js
@@ -76,7 +76,7 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `API` - 38 edges
-2. `Changelog` - 17 edges
+2. `Changelog` - 19 edges
 3. `formatCurrency()` - 16 edges
 4. `Components and Interfaces` - 13 edges
 5. `formatDate()` - 12 edges
@@ -111,9 +111,9 @@ Nodes (67): App(), RequireAuth(), SkeletonCard(), SkeletonDashboard(), SkeletonD
 Cohesion: 0.05
 Nodes (54): bulkCreateInvoices(), { calculateTotal, calculateCarryoverBalance }, createInvoice(), deleteInvoice(), fs, getInvoice(), getInvoiceQrCodeUrl(), getInvoices() (+46 more)
 
-### Community 2 - "authController.js"
+### Community 2 - "db.js"
 Cohesion: 0.05
-Nodes (43): { PrismaClient }, bcrypt, genAccessToken(), genRefreshToken(), getMe(), jwt, login(), logout() (+35 more)
+Nodes (39): { PrismaClient }, getExpiring(), getOccupancyChart(), getRevenueChart(), getSummary(), getUnpaid(), prisma, exportInvoicesCsv() (+31 more)
 
 ### Community 3 - "dependencies"
 Cohesion: 0.05
@@ -155,9 +155,9 @@ Nodes (31): Acceptance Criteria, Acceptance Criteria, Acceptance Criteria, Accep
 Cohesion: 0.20
 Nodes (11): bcrypt, getRequiredEnv(), getSeedAdminCredentials(), assert, { getSeedAdminCredentials }, test, ensureRoom(), { getSeedAdminCredentials } (+3 more)
 
-### Community 13 - "dashboardRoutes.js"
-Cohesion: 0.24
-Nodes (10): getExpiring(), getOccupancyChart(), getRevenueChart(), getSummary(), getUnpaid(), prisma, express, { getSummary, getUnpaid, getExpiring, getRevenueChart, getOccupancyChart } (+2 more)
+### Community 13 - "authController.js"
+Cohesion: 0.21
+Nodes (14): bcrypt, genAccessToken(), genRefreshToken(), getMe(), jwt, login(), logout(), prisma (+6 more)
 
 ### Community 14 - "index.js"
 Cohesion: 0.22
@@ -200,8 +200,8 @@ Cohesion: 0.15
 Nodes (13): Components and Interfaces, R10 — Remove Public Login Credentials, R11 — Fix WakeUpBanner, R12 — Remove Dead Code, R1 — Cloudinary publicId Storage & Cleanup, R2 — Atomic bulkCreateInvoices, R3 — Remove Runtime DDL, R4 — Eliminate N+1 in Dashboard Charts (+5 more)
 
 ### Community 36 - "Changelog"
-Cohesion: 0.18
-Nodes (10): [1.0.0] - 2026-04-22, [1.4.5] - 2026-05-31, [1.5.1] - 2026-07-18, [1.6.0] - 2026-07-31, Added, Added, Added, Changed (+2 more)
+Cohesion: 0.14
+Nodes (13): [1.0.0] - 2026-04-22, [1.4.5] - 2026-05-31, [1.5.1] - 2026-07-18, [1.6.0] - 2026-07-31, [1.6.1] - 2026-08-20, [1.6.2] - 2026-08-29, Added, Added (+5 more)
 
 ### Community 37 - "Google Drive Backup Authentication Regression Design"
 Cohesion: 0.18
@@ -308,7 +308,7 @@ Cohesion: 0.67
 Nodes (3): [1.5.0] - 2026-07-10, Added, Changed
 
 ## Knowledge Gaps
-- **489 isolated node(s):** `name`, `version`, `description`, `main`, `start` (+484 more)
+- **490 isolated node(s):** `name`, `version`, `description`, `main`, `start` (+485 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -320,12 +320,12 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `Changelog` connect `Changelog` to `[1.3.1] - 2026-05-30`, `[1.2.0] - 2026-05-29`, `[1.4.0] - 2026-05-31`, `[1.4.1] - 2026-05-31`, `[1.4.2] - 2026-05-31`, `[1.4.3] - 2026-05-31`, `[1.4.4] - 2026-05-31`, `[1.4.7] - 2026-07-09`, `[1.5.2] - 2026-07-27`, `[1.5.3] - 2026-07-27`, `[1.1.0] - 2026-05-29`, `[1.5.0] - 2026-07-10`?**
   _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `description` to the rest of the system?**
-  _489 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _490 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `api.js` be split into smaller, more focused modules?**
   _Cohesion score 0.07150153217568948 - nodes in this community are weakly interconnected._
 - **Should `invoiceController.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05027322404371585 - nodes in this community are weakly interconnected._
-- **Should `authController.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.05185185185185185 - nodes in this community are weakly interconnected._
+- **Should `db.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.05333333333333334 - nodes in this community are weakly interconnected._
 - **Should `dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.05405405405405406 - nodes in this community are weakly interconnected._

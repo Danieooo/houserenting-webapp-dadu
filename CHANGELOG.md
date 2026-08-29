@@ -5,6 +5,16 @@ All notable changes to the **House Renting App** project will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.2] - 2026-08-29
+
+### Added
+- **Archify Runtime Architecture Diagram (`docs/diagrams/runtime-architecture.html`)**:
+  - Interactive, standalone HTML diagram visualizing the runtime components: Landlord Client, Vercel Frontend SPA (React 18 + Zustand + TanStack Query), Render Web Service (Express REST API), Prisma ORM, Neon Serverless PostgreSQL, Cloudinary Media Storage, PDF/VietQR Engine, and Google Drive Backup.
+  - Passes all 9 Archify showcase composition checks and multi-viewport visual containment review.
+- **Archify CI/CD & Deployment Sequence Diagram (`docs/diagrams/cicd-sequence.html`)**:
+  - Interactive sequence diagram modeling the complete delivery pipeline: Git push trigger, GitHub Actions CI orchestration, Vercel Edge build & CDN deployment, Render deploy hook execution, automated Prisma schema migration, live health-check verification, and scheduled daily database backup to Google Drive.
+  - Validated with 0 errors, 0 warnings, and passed visual review across 1440x900, 1600x1000, 1920x1080, and 2048x1320 viewports.
+
 ## [1.6.1] - 2026-08-20
 
 ### Added

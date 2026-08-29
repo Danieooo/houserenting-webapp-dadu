@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "House Renting App - CI/CD & Deployment Sequence",
+    "output": "docs/diagrams/cicd-sequence.html",
+    "viewBox": [1000, 520],
+    "column_fit": "spread",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "deployment-flow",
+        "label": "Code Push to Production",
+        "focus": ["developer", "github", "render", "prisma", "neon", "vercel"],
+        "note": "Luồng từ khi Developer commit code đến khi Backend & Frontend live trên môi trường thực tế."
+      },
+      {
+        "id": "db-migration-flow",
+        "label": "Database Migration Gate",
+        "focus": ["render", "prisma", "neon"],
+        "note": "Quá trình tự động chạy migration Prisma lên Neon Serverless trước khi khởi động Express."
+      },
+      {
+        "id": "backup-flow",
+        "label": "Daily Automated Backup",
+        "focus": ["github", "neon", "gdrive"],
+        "note": "Tiến trình chạy cron sao lưu snapshot cơ sở dữ liệu định kỳ mỗi đêm lên Google Drive."
+      }
+    ]
+  },
+  "participants": [
+    { "id": "developer", "type": "external", "label": "Developer", "sublabel": "Git Client" },
+    { "id": "github", "type": "security", "label": "GitHub CI", "sublabel": "Actions Runner", "brand": "github-actions" },
+    { "id": "vercel", "type": "frontend", "label": "Vercel CDN", "sublabel": "Vite SPA Host", "brand": "vercel" },
+    { "id": "render", "type": "backend", "label": "Render API", "sublabel": "Express :5000" },
+    { "id": "prisma", "type": "database", "label": "Prisma CLI", "sublabel": "Migration Engine", "brand": "prisma" },
+    { "id": "neon", "type": "database", "label": "Neon DB", "sublabel": "PostgreSQL", "brand": "postgresql" },
+    { "id": "gdrive", "type": "cloud", "label": "GDrive", "sublabel": "OAuth2 Storage", "brand": "google-cloud" }
+  ],
+  "segments": [
+    { "from": 142, "to": 256, "label": "1. Push & Deploy Trigger" },
+    { "from": 266, "to": 346, "label": "2. Database Migration" },
+    { "from": 356, "to": 436, "label": "3. Scheduled DB Backup" }
+  ],
+  "messages": [
+    { "from": "developer", "to": "github", "y": 160, "label": "git push origin main", "variant": "emphasis" },
+    { "from": "github", "to": "render", "y": 188, "label": "POST RENDER_DEPLOY_HOOK", "variant": "emphasis" },
+    { "from": "github", "to": "vercel", "y": 216, "label": "trigger Vite build to CDN", "variant": "default" },
+    { "from": "render", "to": "github", "y": 244, "label": "HTTP 200 (Deploy Queued)", "variant": "return" },
+    { "from": "render", "to": "prisma", "y": 278, "label": "npx prisma migrate deploy", "variant": "emphasis" },
+    { "from": "prisma", "to": "neon", "y": 306, "label": "apply schema migrations", "variant": "emphasis" },
+    { "from": "neon", "to": "render", "y": 334, "label": "database ready & server live", "variant": "return" },
+    { "from": "github", "to": "neon", "y": 368, "label": "Daily Cron 02:00: pg dump", "variant": "emphasis" },
+    { "from": "neon", "to": "gdrive", "y": 396, "label": "OAuth2 upload backup archive", "variant": "emphasis" },
+    { "from": "gdrive", "to": "developer", "y": 424, "label": "Backup verified in Google Drive", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "github", "from": 155, "to": 248, "type": "security" },
+    { "participant": "render", "from": 182, "to": 338, "type": "backend" },
+    { "participant": "vercel", "from": 210, "to": 248, "type": "frontend" },
+    { "participant": "prisma", "from": 274, "to": 338, "type": "database" },
+    { "participant": "neon", "from": 300, "to": 338, "type": "database" },
+    { "participant": "github", "from": 364, "to": 400, "type": "security" },
+    { "participant": "neon", "from": 364, "to": 400, "type": "database" },
+    { "participant": "gdrive", "from": 392, "to": 428, "type": "cloud" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Continuous Deployment",
+      "items": [
+        "Push vào main kích hoạt webhook Render và Vite build trên Vercel CDN",
+        "Render tự động migrate Prisma database lên Neon trước khi chạy Express"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Automated Backup",
+      "items": [
+        "GitHub Actions chạy cron hàng ngày lúc 02:00 AM ICT (19:00 UTC)",
+        "Trích xuất snapshot PostgreSQL và upload OAuth2 lên Google Drive"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Reliability & Health",
+      "items": [
+        "Schema migrations an toàn với transaction rollback tự động",
+        "Giám sát uptime hệ thống với endpoint /api/health"
+      ]
+    }
+  ]
+}
