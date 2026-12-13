@@ -1,0 +1,12 @@
+.directory .move-back { white-space: nowrap; padding: 0 12px; min-height: 38px; font-size: 13px; }
+.directory .row-actions:has(.move-back) { flex-wrap: wrap; }
+@media (min-width: 901px) {
+  .departed-list .directory { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr) .65fr .7fr 284px; }
+}
+@media (max-width: 680px) {
+  .departed-list .directory .row-actions > .round-action { min-width: 38px; }
+  .directory .move-back { flex: 1; }
+}
+@media (max-width: 374px) {
+  .directory .move-back { flex-basis: 100%; order: 1; }
+}

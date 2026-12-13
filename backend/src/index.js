@@ -4,7 +4,15 @@ const dotenv = require('dotenv');
 const rateLimit = require('express-rate-limit');
 const { errorHandler, notFound } = require('./middlewares/errorHandler');
 
-dotenv.config();
+// Only deployment environments opt into managed DB credentials. Never promote
+// a local run to production through a checked-out dotenv file.
+if (process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'staging') {
+  dotenv.config();
+} else {
+  require('./config/localDb').assertLocal(process.env.DATABASE_URL);
+  process.env.NODE_ENV = 'development';
+  process.env.CLOUDINARY_URL = process.env.CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_SECRET = '';
+}
 
 const app = express();
 
@@ -54,4 +62,4 @@ app.use(notFound);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`));
+app.listen(PORT, process.env.NODE_ENV === 'development' ? '127.0.0.1' : '0.0.0.0', () => console.log(`🚀 Server running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`));

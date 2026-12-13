@@ -1,0 +1,123 @@
+.dadu {
+  --paper: #fbf6ea;
+  --ink: #191918;
+  --muted: #625f56;
+  --line: #d9d3c5;
+  --sand: #f0eadc;
+  --blue: #aac7f4;
+  --pink: #f5bbda;
+  --gold: #f9dc79;
+  --sage: #c8dab1;
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: Inter, sans-serif;
+  letter-spacing: -.02em;
+}
+.dadu :focus-visible { outline: 3px solid #4774b9; outline-offset: 3px; }
+.dadu .lucide { stroke-width: 1.7; flex-shrink: 0; }
+.dadu-brand { display: inline-flex; gap: .48em; align-items: center; font-size: 30px; font-weight: 720; letter-spacing: -.055em; }
+.dadu-brand img { width: 1.9em; }
+.dadu-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  font-size: 14px; font-weight: 550; border: 1px solid #a29f95; border-radius: 999px;
+  padding: 0 17px; min-height: 43px; transition: background .16s, transform .16s;
+}
+.dadu-pill:hover { background: var(--sand); }
+.dadu-pill.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.dadu-pill.dark:hover { background: #373630; }
+.dadu-pill:active { transform: scale(.98); }
+.dadu-pill:disabled { opacity: .65; }
+.login-page {
+  display: grid; grid-template-columns: 49% 51%; grid-template-rows: auto 1fr auto;
+  padding: clamp(18px, 2vw, 36px);
+}
+.login-page header, .login-page footer { margin-left: 3vw; }
+.login-page header { display: flex; align-items: center; gap: 20px; margin-top: 12px; }
+.login-page header > span + span { border-left: 1px solid #bcb7aa; padding-left: 20px; font-size: 15px; font-weight: 500; }
+.login-page footer { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.login-scene {
+  grid-area: 1 / 2 / 4 / 3; overflow: hidden; position: relative; border-radius: 34px;
+  background: #aecbf8;
+}
+.login-scene img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.login-content { width: min(410px, 78%); margin: auto; padding: 48px 0; }
+.login-content h1 { font-size: clamp(42px, 3.8vw, 60px); letter-spacing: -.06em; font-weight: 660; line-height: 1.16; }
+.login-content h1 svg { display: inline; width: .68em; vertical-align: top; transform: translate(6px, -35%); }
+.login-content > p { font-size: 17px; color: var(--muted); margin: 10px 0 36px; }
+.login-content label { display: block; font-size: 15px; font-weight: 570; margin: 22px 0 9px; }
+.login-input { display: flex; align-items: center; border: 1px solid #aaa599; border-radius: 30px; gap: 12px; height: 58px; padding: 0 8px; }
+.login-input:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.login-input:has([aria-invalid=true]) { border-color: #b62d3e; }
+.login-input span { display: grid; place-items: center; background: var(--blue); width: 40px; height: 40px; border-radius: 50%; }
+.login-input ~ .login-input span { background: var(--pink); }
+.login-input input { min-width: 0; flex: 1; background: transparent; height: 100%; border-radius: 12px; }
+.login-input input:focus-visible { outline: none; }
+.login-input input::placeholder { color: #77746b; letter-spacing: .12em; }
+.login-input button { padding: 10px; color: var(--muted); border-radius: 50%; }
+.login-input button:hover { background: var(--sand); color: var(--ink); }
+.login-content [role=alert] { color: #a42831; font-size: 13px; margin-top: 6px; }
+.login-content .dark { margin-top: 32px; width: 100%; min-height: 56px; gap: 12px; font-size: 16px; }
+.preview-link { display: flex; gap: 9px; align-items: center; width: fit-content; margin: 22px auto 0; padding: 5px; font-size: 14px; font-weight: 520; }
+.preview-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 800px), (max-aspect-ratio: 4/5) {
+  .login-page { display: flex; flex-direction: column; padding: 20px max(21px, (100% - 480px)/2); }
+  .login-page header, .login-page footer { margin: 0; }
+  .login-page header { gap: 14px; }
+  .login-page header > span + span { font-size: 13px; padding-left: 14px; }
+  .dadu-brand { font-size: 23px; }
+  .login-scene { margin-top: 20px; height: clamp(140px, 24svh, 230px); border-radius: 22px; }
+  .login-scene img { object-position: center 10%; }
+  .login-content { width: 100%; padding: 30px 2px; }
+  .login-content h1 { font-size: 36px; }
+  .login-content > p { font-size: 15px; margin: 6px 0 22px; }
+  .login-content label { margin: 16px 0 6px; font-size: 14px; }
+  .login-input { height: 52px; }
+  .login-input span { width: 34px; height: 34px; }
+  .login-content .dark { margin-top: 23px; min-height: 50px; }
+  .preview-link { margin-top: 14px; }
+  .login-page footer { text-align: center; font-size: 12px; }
+}
+
+/* Shared workspace */
+.dadu-frame {
+  width: min(91%, 1306px); margin: auto; padding: 26px 0 42px;
+  display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 26px 36px;
+}
+.dadu-header { grid-column: 1 / -1; display: flex; align-items: center; gap: 22px; min-height: 60px; }
+.dadu-header > :first-child { margin-right: auto; display: flex; }
+.dadu-header .account, .sample-label { display: flex; gap: 9px; align-items: center; font-size: 14px; font-weight: 500; color: var(--muted); }
+.account span { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; background: var(--pink); font-weight: 640; color: var(--ink); }
+.account:hover { color: var(--ink); }
+.nav-shell { display: contents; }
+.dadu-nav {
+  background: var(--ink); color: var(--paper); display: flex; flex-direction: column; gap: 10px;
+  padding: 7px; border-radius: 32px; position: sticky; top: 20px; align-self: start; z-index: 15;
+}
+.dadu-nav a, .dadu-nav button { position: relative; display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 25px; }
+.dadu-nav a:hover, .dadu-nav button:hover { background: #414039; }
+.dadu-nav a.active { color: var(--ink); background: var(--paper); }
+.dadu-nav a:last-of-type { margin-top: 15px; }
+.dadu-nav a:last-of-type::before { content:''; position: absolute; top: -13px; left: 9px; right: 9px; height: 1px; background: #605e57; }
+.dadu-nav a span { position: absolute; left: 115%; color: var(--paper); background: var(--ink); border-radius: 9px; padding: 7px 12px; font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; }
+.dadu-nav a:hover span, .dadu-nav a:focus-visible span { opacity: 1; }
+.dadu .menu-switch, .dadu-nav button { display: none; }
+.dadu-main { min-width: 0; }
+@media (max-width: 1200px) {
+  .dadu-frame { width: 95%; column-gap: 22px; }
+}
+@media (max-width: 980px) {
+  .dadu-frame { position: relative; grid-template-columns: minmax(0, 1fr); width: calc(100% - 32px); padding: 16px 0; gap: 22px; }
+  .dadu-header { position: relative; z-index: 16; gap: 12px; min-height: 40px; }
+  .dadu-header .account, .dadu-header .sign-out { display: none; }
+  .dadu .menu-switch, .dadu-nav button { display: flex; }
+  .dadu .menu-switch { width: 40px; min-height: 40px; }
+  .dadu-nav { display: none; }
+  .dadu-nav.open { display: flex; position: absolute; top: 82px; right: 0; min-width: 220px; gap: 4px; padding: 10px; border-radius: 24px; }
+  .dadu-nav a, .dadu-nav button { justify-content: flex-start; gap: 12px; padding: 0 16px; font-size: 15px; }
+  .dadu-nav a span { position: static; color: inherit; background: none; opacity: 1; font-size: inherit; padding: 0; }
+  .nav-backdrop { position: fixed; inset: 0; z-index: 14; background: #19191825; }
+  .dadu-header .dadu-pill { font-size: 12px; padding: 0 14px; min-height: 37px; }
+  .sample-label { font-size: 12px; gap: 5px; }
+}
+@media (max-width: 370px) { .sample-label svg, .dadu-header .dadu-pill:not(.menu-switch) svg { display: none; } }

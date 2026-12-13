@@ -1,3 +1,4 @@
+const { snapshot } = require('./snapshot');
 const { Client } = require('pg');
 const { google } = require('googleapis');
 const { selectAuthMethod } = require('./backup-auth');
@@ -47,38 +48,19 @@ async function runBackup() {
     }
   }
 
-  const backupData = {
-    timestamp: new Date().toISOString(),
-    version: '1.5.2',
-    tables: {}
-  };
-
-  const tables = ['User', 'RefreshToken', 'Settings', 'Room', 'Tenant', 'TenantFile', 'Invoice'];
-
+  let backupData;
   console.log('[GDrive Backup] Connecting to Neon PostgreSQL database...');
   const client = new Client({
     connectionString: cleanDbUrl,
-    ssl: { rejectUnauthorized: false } // Required for Neon secure connection
+    ssl: { rejectUnauthorized: true }
   });
 
   try {
     await client.connect();
     console.log('[GDrive Backup] Connected successfully!');
     
-    // Print all existing tables in public schema for debugging
-    const tablesCheck = await client.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public'");
-    console.log('[GDrive Backup] Debug - Tables found in public schema:', tablesCheck.rows.map(r => r.table_name).join(', ') || 'NONE');
-
-    console.log('[GDrive Backup] Fetching table data...');
-
-    for (const table of tables) {
-      console.log(`[GDrive Backup] Fetching table "${table}"...`);
-      const res = await client.query(`SELECT * FROM "public"."${table}"`);
-      backupData.tables[table] = res.rows;
-      console.log(`[GDrive Backup] -> Fetched ${res.rows.length} rows from "${table}"`);
-    }
-
-    console.log('[GDrive Backup] ✅ All tables fetched successfully!');
+    backupData = await snapshot(client);
+    console.log('[GDrive Backup] Snapshot:', backupData.version, backupData.sha256);
   } catch (error) {
     console.error('[GDrive Backup] ❌ Database extraction failed:', error.message);
     process.exit(1);

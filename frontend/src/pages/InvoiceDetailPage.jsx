@@ -1,3 +1,5 @@
+import PaymentDialog from '../components/workspace/PaymentDialog';
+import { invalidateWorkspace } from '../lib/invalidateWorkspace';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -5,18 +7,16 @@ import { toast } from 'sonner';
 import {
   getInvoiceApi,
   updateInvoiceApi,
-  markInvoicePaidApi,
   getInvoicePdfApi,
   getSettingsApi,
   notifyInvoiceApi,
 } from '../services/api';
 import { formatCurrency, formatDate } from '../lib/utils';
 import {
-  ArrowLeft,
-  Download,
+  ArrowRight,
+  SlidersHorizontal, History,
   CheckCircle2,
   Edit2,
-  Save,
   X,
   Send,
   MessageSquare,
@@ -26,6 +26,7 @@ import {
   Bell,
   Camera,
 } from 'lucide-react';
+import { Dialog, FormActions, Heading, Panel } from '../components/workspace/Kit';
 import { SkeletonDetail } from '../components/Skeleton';
 import { toBlob } from 'html-to-image';
 
@@ -36,8 +37,7 @@ export default function InvoiceDetailPage() {
   const [form, setForm] = useState({});
   const [showNotifyModal, setShowNotifyModal] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [showPayModal, setShowPayModal] = useState(false);
-  const [payAmountInput, setPayAmountInput] = useState('');
+  const [payment, setPayment] = useState(null);
 
   const { data: settingsData } = useQuery({
     queryKey: ['settings'],
@@ -54,16 +54,6 @@ export default function InvoiceDetailPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['invoice', id],
     queryFn: () => getInvoiceApi(id),
-    onSuccess: (res) => {
-      const inv = res.data.data;
-      setForm({
-        electricityNow: inv.electricityNow,
-        waterNow: inv.waterNow,
-        otherFees: inv.otherFees,
-        otherNote: inv.otherNote || '',
-        note: inv.note || '',
-      });
-    },
   });
 
   const invoice = data?.data?.data;
@@ -85,12 +75,12 @@ export default function InvoiceDetailPage() {
 Kính gửi *${invoice.tenant?.name}*,
 Nhà trọ *${shopName}* thông báo tiền phòng tháng ${invoice.month}/${invoice.year} như sau:
 
-- *Tiền phòng:* ${formatCurrency(invoice.baseRent)}
+- *Tiền phòng:* ${formatCurrency(invoice.proRataRent ?? invoice.baseRent)}
 - *Tiền điện:* ${elecUsed} kWh (${invoice.electricityPrev} → ${invoice.electricityNow}) × ${formatCurrency(invoice.electricityPrice)} = ${formatCurrency(elecUsed * invoice.electricityPrice)}
 - *Tiền nước:* ${waterUsed} m³ (${invoice.waterPrev} → ${invoice.waterNow}) × ${formatCurrency(invoice.waterPrice)} = ${formatCurrency(waterUsed * invoice.waterPrice)}
 - *Phí vệ sinh/rác:* ${formatCurrency(invoice.garbageFee)}
-${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):* ${formatCurrency(invoice.otherFees)}\n` : ''}----------------------------------
-💰 *TỔNG CỘNG:* *${formatCurrency(invoice.totalAmount)}*
+${invoice.otherFees !== 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):* ${formatCurrency(invoice.otherFees)}\n` : ''}----------------------------------
+💰 *CÒN PHẢI THU:* *${formatCurrency(due)}*
 
 *Quý khách vui lòng thanh toán bằng cách quét mã QR trên file PDF đính kèm hoặc chuyển khoản theo thông tin:*
 🏦 ${paymentInfo}`;
@@ -168,21 +158,10 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
     mutationFn: (payload) => updateInvoiceApi(id, payload),
     onSuccess: () => {
       toast.success('Cập nhật thành công!');
-      qc.invalidateQueries({ queryKey: ['invoice', id] });
-      qc.invalidateQueries({ queryKey: ['invoices'] });
+      invalidateWorkspace(qc);
       setEditing(false);
     },
     onError: (e) => toast.error(e.response?.data?.message || 'Lỗi cập nhật'),
-  });
-
-  const { mutate: markPaid, isPending: paying } = useMutation({
-    mutationFn: (payload) => markInvoicePaidApi(id, payload),
-    onSuccess: () => {
-      toast.success('Đã đánh dấu thu tiền!');
-      qc.invalidateQueries({ queryKey: ['invoice', id] });
-      qc.invalidateQueries({ queryKey: ['invoices'] });
-    },
-    onError: (e) => toast.error(e.response?.data?.message || 'Lỗi'),
   });
 
   const downloadPdf = async () => {
@@ -242,182 +221,108 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
   const elecUsed = invoice.electricityNow - invoice.electricityPrev;
   const waterUsed = invoice.waterNow - invoice.waterPrev;
 
+  const due = invoice.dueAmount ?? Math.max(0, invoice.totalAmount - (invoice.paidAmount || 0));
+  const closing = invoice.closing ?? invoice.totalAmount - (invoice.paidAmount || 0);
+  const openEditor = () => {
+    setForm({
+      electricityNow: invoice.electricityNow, waterNow: invoice.waterNow,
+      otherFees: invoice.otherFees, otherNote: invoice.otherNote || '', note: invoice.note || '',
+    });
+    setEditing(true);
+  };
+
   return (
-    <div className="space-y-6 max-w-3xl">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-        <div className="flex items-center gap-3">
-          <Link to="/invoices" className="text-slate-400 hover:text-slate-600 active:scale-[0.98] transition-all duration-200">
-            <ArrowLeft size={20} />
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800">Hóa đơn tháng {invoice.month}/{invoice.year}</h1>
-            <p className="text-sm text-slate-500 mt-1">{invoice.room?.name} · {invoice.tenant?.name}</p>
+    <div className="desk">
+      <Heading title={`Hóa đơn tháng ${invoice.month}/${invoice.year}`} back="/invoices" />
+      <div className="receipt-layout">
+        <section id="invoice-card-print" className="receipt">
+          <header>
+            <div className="receipt-title">
+              <div><p>{settings?.shopName || 'Hóa đơn dịch vụ'}</p><h2>{invoice.room?.name}</h2></div>
+              <span className="tag">Tháng {invoice.month}/{invoice.year}</span>
+            </div>
+            <div>Khách thuê: <strong>{invoice.tenant?.name}</strong></div>
+            <div>Kỳ tính: {formatDate(invoice.periodStart)} – {formatDate(invoice.periodEnd)}</div>
+          </header>
+          <div className="receipt-content">
+            {[
+              ['Tiền phòng', invoice.daysInPeriod ? `${invoice.daysInPeriod}/${invoice.daysInMonth} ngày` : '', invoice.proRataRent ?? invoice.baseRent],
+              ['Tiền điện', `${elecUsed} kWh × ${formatCurrency(invoice.electricityPrice)}`, elecUsed * invoice.electricityPrice, invoice.electricityPrev, invoice.electricityNow],
+              ['Tiền nước', `${waterUsed} m³ × ${formatCurrency(invoice.waterPrice)}`, waterUsed * invoice.waterPrice, invoice.waterPrev, invoice.waterNow],
+              ['Phí rác / vệ sinh', '', invoice.garbageFee],
+              ['Phí dịch vụ khác', invoice.otherNote, invoice.otherFees],
+              ...(invoice.carry ? [[invoice.carry > 0 ? 'Nợ kỳ trước' : 'Trả trước còn lại', '', invoice.carry]] : []),
+            ].map(([label, sub, value, previous, current]) => (
+              <div key={label} className="receipt-line">
+                <div>
+                  {label} {previous != null && <span className="whitespace-nowrap">({previous} <ArrowRight size={13} className="inline" /> {current})</span>}
+                  {sub && <small>{sub}</small>}
+                </div>
+                <strong>{formatCurrency(value)}</strong>
+              </div>
+            ))}
+            <div className="receipt-line receipt-total">Tổng cộng<strong data-testid="invoice-total-amount">{formatCurrency(invoice.totalAmount)}</strong></div>
+            <div className={`balance-box ${invoice.paid ? 'sage' : 'gold'}`}>
+              {invoice.paidAmount > 0 && <p>Đã thu trên hóa đơn: {formatCurrency(invoice.paidAmount)}</p>}
+              {closing > due && <p>Đã bù từ kỳ sau: {formatCurrency(closing - due)}</p>}
+              <strong>{due > 0 ? `Còn thiếu ${formatCurrency(due)}` : 'Đã tất toán'}</strong>
+              {closing < 0 && <p>Dư cuối kỳ: {formatCurrency(-closing)} · Tự động trừ vào các kỳ sau.</p>}
+            </div>
+            {invoice.qrCodeDataUrl && <div className="receipt-qr">
+              <img src={invoice.qrCodeDataUrl} alt="Mã QR thanh toán" />
+              <div><strong>Quét mã QR để thanh toán</strong><p>{settings?.paymentInfo}</p></div>
+            </div>}
           </div>
+        </section>
+        <div className="desk-stack">
+          <Panel title="Thao tác hóa đơn" icon={SlidersHorizontal} tone="pink" className="receipt-tools sand-panel">
+            <button className="dadu-pill dark" onClick={() => {
+              if (!Array.isArray(invoice.payments)) {
+                toast.error('Máy chủ chưa cập nhật sổ thu. Vui lòng kiểm tra phiên bản trước khi thu tiền.');
+                return;
+              }
+              setPayment(invoice);
+            }} data-testid="invoice-pay-btn">
+              <CheckCircle2 size={17} />{invoice.paid ? 'Thu trước / điều chỉnh' : invoice.paidAmount > 0 ? 'Thu thêm' : 'Thu tiền'}
+            </button>
+            <button className="dadu-pill" onClick={handleCapture}><Camera size={17} />Chụp hóa đơn</button>
+            <button className="dadu-pill" onClick={openEditor}><Edit2 size={16} />Sửa chỉ số</button>
+            {/* PDF and notify remain disabled per UAT. */}
+          </Panel>
+          <Panel title="Lịch sử thu tiền" icon={History} tone="sage">
+            <div data-testid="receipt-history">
+              {!invoice.payments?.length && <p className="desk-note">Chưa có lần thu trên hóa đơn này.</p>}
+              {invoice.payments?.map(p => <div key={p.id} className="receipt-line">
+                <div>{p.kind === 'OPENING' ? 'Số thu chuyển đổi' : p.amount < 0 ? 'Điều chỉnh giảm' : 'Thu tiền'}
+                  <small>{p.recordedAt ? new Date(p.recordedAt).toLocaleString('vi-VN') : 'Không rõ ngày thu'}</small>
+                </div>
+                <strong>{formatCurrency(p.amount)}</strong>
+              </div>)}
+            </div>
+            <p className="desk-note">Khoản thu bù nợ cũ trước. Số còn thiếu đã gồm các kỳ trước, không thu lại từng kỳ.</p>
+          </Panel>
+          {!invoice.paid && !invoice.qrCodeDataUrl && <p className="desk-hint">Chưa có mã QR. Kiểm tra thông tin thanh toán trong <Link to="/settings"><strong>Cài đặt</strong></Link>.</p>}
         </div>
       </div>
-
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.01)] overflow-hidden">
-        <div className="p-6 border-b border-slate-100 flex flex-wrap gap-4 items-center justify-between">
-          <div>
-            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Kỳ tính toán</span>
-            <p className="text-sm font-semibold text-slate-600 mt-0.5">{formatDate(invoice.periodStart)} – {formatDate(invoice.periodEnd)}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {/* Tạm tắt PDF và Gửi thông báo theo phản hồi UAT */}
-            {/*
-            <button onClick={downloadPdf} data-testid="invoice-download-pdf-btn" className="flex items-center gap-1.5 px-4 py-2 border border-slate-100 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200">
-              <Download size={13} /> PDF
-            </button>
-            <button onClick={() => setShowNotifyModal(true)} data-testid="invoice-notify-btn" className="flex items-center gap-1.5 px-4 py-2 bg-[#E8F5E9] border border-emerald-100/50 text-[#2E7D32] rounded-xl text-xs font-bold hover:bg-[#E8F5E9]/80 active:scale-[0.98] transition-all duration-200">
-              <Bell size={13} /> Gửi thông báo
-            </button>
-            */}
-            <button onClick={handleCapture} className="flex items-center gap-1.5 px-4 py-2 bg-[#E8F5E9] border border-emerald-200/50 text-[#2E7D32] rounded-xl text-xs font-bold hover:bg-emerald-100/50 active:scale-[0.98] transition-all duration-200">
-              <Camera size={13} /> Chụp hóa đơn
-            </button>
-            {!invoice.paid && (
-              <button onClick={() => setEditing(!editing)} className="flex items-center gap-1.5 px-4 py-2 border border-slate-100 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200">
-                {editing ? <><X size={13} /> Hủy</> : <><Edit2 size={13} /> Sửa</>}
-              </button>
-            )}
-            <button
-              onClick={() => {
-                setPayAmountInput(String(invoice.paidAmount || invoice.totalAmount));
-                setShowPayModal(true);
-              }}
-              data-testid="invoice-pay-btn"
-              disabled={paying}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#E8F5E9] border border-emerald-200/50 text-[#2E7D32] rounded-xl text-xs font-bold hover:bg-emerald-100/50 active:scale-[0.98] transition-all duration-200"
-            >
-              <CheckCircle2 size={13} /> {invoice.paid || invoice.paidAmount > 0 ? 'Cập nhật thu tiền' : 'Thu tiền'}
-            </button>
-          </div>
-        </div>
-
-        <div id="invoice-card-print" className="p-6 space-y-4 bg-[#FDFBF7]">
-          {/* Tùy chỉnh tiêu đề biên nhận hiển thị trong ảnh chụp */}
-          <div className="border-b border-dashed border-emerald-100/60 pb-4 space-y-1">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider block">Hóa đơn dịch vụ</span>
-                <h2 className="text-xl font-black text-slate-800">Phòng {invoice.room?.name}</h2>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider block">Tháng năm</span>
-                <span className="text-sm font-extrabold text-[#2E7D32]">Tháng {invoice.month}/{invoice.year}</span>
-              </div>
-            </div>
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center text-xs font-semibold text-slate-500 pt-1 gap-1">
-              <span>Khách thuê: <strong className="text-slate-700">{invoice.tenant?.name}</strong></span>
-              <span>Kỳ tính: {formatDate(invoice.periodStart)} – {formatDate(invoice.periodEnd)}</span>
-            </div>
-          </div>
-
-          {[
-            ['Tiền phòng cơ bản', '-', formatCurrency(invoice.baseRent)],
-            [`Tiền điện (Chỉ số: ${invoice.electricityPrev} → ${editing ? '?' : invoice.electricityNow})`, `${elecUsed} kWh × ${formatCurrency(invoice.electricityPrice)}`, formatCurrency(elecUsed * invoice.electricityPrice)],
-            [`Tiền nước (Chỉ số: ${invoice.waterPrev} → ${editing ? '?' : invoice.waterNow})`, `${waterUsed} m³ × ${formatCurrency(invoice.waterPrice)}`, formatCurrency(waterUsed * invoice.waterPrice)],
-            ['Phí rác / vệ sinh', '-', formatCurrency(invoice.garbageFee)],
-            [`Phí dịch vụ khác${invoice.otherNote ? ` (${invoice.otherNote})` : ''}`, '-', formatCurrency(invoice.otherFees)],
-          ].map(([label, sub, value], index) => (
-            <div key={index} className="flex justify-between items-center py-3.5 border-b border-dashed border-emerald-100/50 last:border-0 text-sm">
-              <div className="flex flex-col">
-                <span className="font-bold text-slate-800">{label}</span>
-                {sub && sub !== '-' && <span className="text-[10px] text-slate-400 font-semibold mt-0.5">{sub}</span>}
-              </div>
-              <span className="font-extrabold text-slate-800">{value}</span>
-            </div>
-          ))}
-
-          <div className="flex justify-between items-center text-base font-black pt-4 border-t border-slate-100">
-            <span className="text-slate-800">TỔNG CỘNG HÓA ĐƠN</span>
-            <span className="text-2xl font-black text-[#0052CC]" data-testid="invoice-total-amount">{formatCurrency(invoice.totalAmount)}</span>
-          </div>
-
-          <div className="pt-4 space-y-2">
-            {invoice.paid ? (
-              invoice.paidAmount && invoice.paidAmount > invoice.totalAmount ? (
-                <div className="space-y-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-blue-50 text-blue-700 border-blue-200">
-                    <CheckCircle2 size={14} className="text-blue-600" /> Đã thu (Thừa +{formatCurrency(invoice.paidAmount - invoice.totalAmount)}) ({formatDate(invoice.paidDate)})
-                  </span>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold px-1">
-                    <span className="text-slate-500">Đã thu: <strong className="text-slate-700">{formatCurrency(invoice.paidAmount)}</strong></span>
-                    <span className="text-blue-600">Khách trả thừa: <strong className="text-blue-700">+{formatCurrency(invoice.paidAmount - invoice.totalAmount)}</strong> (sẽ tự trừ vào tháng sau)</span>
-                  </div>
-                </div>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-100">
-                  <CheckCircle2 size={14} className="text-emerald-600" /> Đã thu đủ {formatCurrency(invoice.paidAmount || invoice.totalAmount)} ({formatDate(invoice.paidDate)})
-                </span>
-              )
-            ) : invoice.paidAmount > 0 ? (
-              <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-amber-50 text-amber-700 border-amber-200">
-                  <CheckCircle2 size={14} className="text-amber-600" /> Thu một phần (Chưa thu đủ)
-                </span>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold px-1">
-                  <span className="text-slate-500">Đã thu: <strong className="text-slate-700">{formatCurrency(invoice.paidAmount)}</strong> ({formatDate(invoice.paidDate)})</span>
-                  <span className="text-rose-600">Còn thiếu: <strong className="text-rose-700">{formatCurrency(invoice.totalAmount - invoice.paidAmount)}</strong> (sẽ tự cộng vào nợ cũ tháng sau)</span>
-                </div>
-              </div>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-bold border bg-[#FFF3E0] text-[#E65100] border-orange-200/50">
-                ⏳ Chưa thu tiền (Còn thiếu: {formatCurrency(invoice.totalAmount)})
-              </span>
-            )}
-          </div>
-
-          {/* QR Code & Payment Info Section */}
-          {invoice.qrCodeDataUrl ? (
-            <div className="pt-6 border-t border-dashed border-emerald-100 flex flex-col items-center justify-center space-y-3 bg-[#F5F2EB]/30 rounded-2xl p-4 mt-4">
-              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Quét mã QR để thanh toán</span>
-              <img src={invoice.qrCodeDataUrl} alt="Payment QR Code" className="w-48 h-48 rounded-xl border border-slate-100 shadow-sm" />
-              {settings?.paymentInfo && (
-                <div className="text-center text-xs text-slate-500 font-medium max-w-md leading-relaxed whitespace-pre-line">
-                  {settings.paymentInfo}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="pt-6 border-t border-dashed border-red-100 flex flex-col items-center justify-center space-y-2 bg-red-50/30 rounded-2xl p-4 mt-4 text-center">
-              <span className="text-xs text-red-500 font-bold uppercase tracking-wider">⚠️ Chưa cấu hình thanh toán</span>
-              <p className="text-xs text-slate-500 max-w-md">Vui lòng truy cập trang Cài đặt và nhập Thông tin thanh toán để hệ thống tự động sinh mã QR chuyển khoản VietQR.</p>
-            </div>
-          )}
-        </div>
-
-        {editing && (
-          <div className="p-6 border-t border-slate-100 bg-[#FCFAF6]">
-            <h3 className="font-bold text-sm mb-4 text-slate-800">Cập nhật chỉ số</h3>
-            <div className="grid grid-cols-2 gap-4">
+      {editing && (
+        <Dialog title="Cập nhật chỉ số" busy={updating} onClose={() => setEditing(false)}>
+          <form onSubmit={event => { event.preventDefault(); if (!invoice.paid || confirm('Thay đổi hóa đơn đã tất toán và tính lại số dư các kỳ liên quan?')) updateInv(form); }}>
+            <div className="desk-form">
               {[
-                { label: `Chỉ số điện hiện tại (kỳ trước: ${invoice.electricityPrev})`, key: 'electricityNow', type: 'number' },
-                { label: `Chỉ số nước hiện tại (kỳ trước: ${invoice.waterPrev})`, key: 'waterNow', type: 'number' },
-                { label: 'Phí khác (đ)', key: 'otherFees', type: 'number' },
-                { label: 'Ghi chú phí khác', key: 'otherNote', type: 'text' },
-              ].map(({ label, key, type }) => (
-                <div key={key} className={key === 'otherNote' ? 'col-span-2' : ''}>
-                  <label className="block text-xs font-bold mb-1.5 text-slate-400 uppercase tracking-wider">{label}</label>
-                  <input
-                    type={type}
-                    value={form[key] || ''}
-                    onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-                    className="w-full px-3.5 py-2 border border-slate-100 bg-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] outline-none transition-all duration-200"
-                  />
-                </div>
+                [`Điện (kỳ trước: ${invoice.electricityPrev})`, 'electricityNow'],
+                [`Nước (kỳ trước: ${invoice.waterPrev})`, 'waterNow'],
+                ['Phí khác (đ)', 'otherFees'], ['Ghi chú phí khác', 'otherNote'],
+              ].map(([label, key]) => (
+                <label key={key} className="desk-field">{label}
+                  <input type={key === 'otherNote' ? 'text' : 'number'} value={form[key] ?? ''}
+                    onChange={e => setForm({ ...form, [key]: e.target.value })} />
+                </label>
               ))}
             </div>
-            <button
-              onClick={() => updateInv(form)}
-              disabled={updating}
-              className="mt-4 flex items-center gap-2 px-5 py-2.5 bg-[#2E7D32] hover:bg-[#2E7D32]/95 hover:shadow-[0_8px_20px_rgba(46,125,50,0.15)] text-white rounded-xl text-xs font-bold hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 shadow-md disabled:opacity-60"
-            >
-              <Save size={14} /> {updating ? 'Đang lưu...' : 'Lưu cập nhật'}
-            </button>
-          </div>
-        )}
-      </div>
+            <FormActions onClose={() => setEditing(false)} busy={updating}>{updating ? 'Đang lưu…' : 'Lưu cập nhật'}</FormActions>
+          </form>
+        </Dialog>
+      )}
 
       {showNotifyModal && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-50 flex items-center justify-center p-4">
@@ -503,93 +408,7 @@ ${invoice.otherFees > 0 ? `- *Phí khác (${invoice.otherNote || 'Không có'}):
         </div>
       )}
 
-      {showPayModal && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-100 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.05)] max-w-md w-full overflow-hidden transform transition-all duration-300 animate-in fade-in zoom-in-95 backdrop-blur-md">
-            <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-white/50">
-              <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                <CheckCircle2 size={18} className="text-[#2E7D32]" />
-                Thu tiền hóa đơn
-              </h3>
-              <button onClick={() => setShowPayModal(false)} className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 hover:bg-slate-100 rounded-full">
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4">
-              <div className="flex justify-between items-start">
-                <div>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Tổng cộng hóa đơn</span>
-                  <span className="text-2xl font-black text-slate-800">{formatCurrency(invoice.totalAmount)}</span>
-                </div>
-                {invoice.paidAmount > 0 && (
-                  <div className="text-right">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Đã trả trước đó</span>
-                    <span className="text-sm font-extrabold text-[#2E7D32]">{formatCurrency(invoice.paidAmount)}</span>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold mb-1.5 text-slate-500 uppercase tracking-wider">Tổng số tiền khách trả (đ)</label>
-                <input
-                  type="number"
-                  value={payAmountInput}
-                  onChange={(e) => setPayAmountInput(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-slate-100 bg-white rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] outline-none transition-all duration-200"
-                />
-              </div>
-
-              {Number(payAmountInput || 0) < invoice.totalAmount ? (
-                <div className="bg-[#FFF3E0] border border-orange-200/50 text-[#E65100] rounded-xl p-3.5 text-xs space-y-1.5">
-                  <span className="font-bold block">⚠️ Khách trả thiếu: {formatCurrency(invoice.totalAmount - Number(payAmountInput || 0))}</span>
-                  <p>Số tiền còn thiếu này sẽ được tự động ghi nhận làm **Nợ cũ** cộng vào hóa đơn của tháng tiếp theo khi bạn khởi tạo hóa đơn mới cho phòng này.</p>
-                </div>
-              ) : Number(payAmountInput || 0) > invoice.totalAmount ? (
-                <div className="bg-blue-50 border border-blue-100 text-blue-700 rounded-xl p-3.5 text-xs space-y-1.5">
-                  <span className="font-bold block">✨ Khách trả thừa: +{formatCurrency(Number(payAmountInput || 0) - invoice.totalAmount)}</span>
-                  <p>Số tiền thừa này sẽ được tự động ghi nhận và **trừ trực tiếp** vào hóa đơn của tháng tiếp theo khi bạn khởi tạo hóa đơn mới cho phòng này.</p>
-                </div>
-              ) : (
-                <div className="bg-[#E8F5E9]/50 border border-emerald-100 text-[#2E7D32] rounded-xl p-3.5 text-xs">
-                  <span className="font-bold block">✅ Thanh toán đầy đủ</span>
-                  <p>Hóa đơn sẽ được đánh dấu là đã hoàn thành thanh toán.</p>
-                </div>
-              )}
-
-              {(invoice.paidAmount > 0 || invoice.paid) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (confirm('Xác nhận hủy thanh toán của hóa đơn này? (Số tiền đã thu sẽ trả về 0 và hóa đơn chuyển về Chưa thanh toán)')) {
-                      markPaid({ paidAmount: 0 });
-                      setShowPayModal(false);
-                    }
-                  }}
-                  className="w-full py-2 bg-rose-50 hover:bg-rose-100 border border-rose-100 text-rose-700 rounded-xl text-xs font-bold active:scale-[0.98] transition-all duration-200 mt-2"
-                >
-                  Reset thanh toán (Hủy tất cả tiền đã thu)
-                </button>
-              )}
-            </div>
-
-            <div className="px-6 py-4 border-t border-slate-100 bg-white/50 flex gap-3">
-              <button onClick={() => setShowPayModal(false)} className="flex-1 px-4 py-2.5 bg-white border border-slate-100 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-50 active:scale-[0.98] transition-all">Hủy</button>
-              <button
-                onClick={() => {
-                  markPaid({ paidAmount: Number(payAmountInput || 0) });
-                  setShowPayModal(false);
-                }}
-                disabled={paying || payAmountInput === ''}
-                className="flex-1 px-4 py-2.5 bg-[#2E7D32] hover:bg-[#2E7D32]/95 hover:shadow-[0_8px_20px_rgba(46,125,50,0.15)] text-white rounded-xl text-sm font-bold active:scale-[0.98] transition-all duration-200 shadow-md disabled:opacity-60"
-              >
-                Xác nhận thu
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {payment && <PaymentDialog invoice={payment} onClose={() => setPayment(null)} />}
     </div>
   );
 }
-

@@ -2,7 +2,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { getSettingsApi, updateSettingsApi, exportInvoicesCsvApi } from '../services/api';
-import { Save, Download, Settings } from 'lucide-react';
+import { ArchivePanel } from '../components/workspace/ArchivePanel';
+import { Database, Download, House, QrCode, Save } from 'lucide-react';
+import { Heading, Panel } from '../components/workspace/Kit';
 import { SkeletonDetail } from '../components/Skeleton';
 
 export default function SettingsPage() {
@@ -24,7 +26,11 @@ export default function SettingsPage() {
 
   const { mutate, isPending } = useMutation({
     mutationFn: updateSettingsApi,
-    onSuccess: () => { toast.success('Đã lưu cài đặt!'); qc.invalidateQueries({ queryKey: ['settings'] }); },
+    onSuccess: () => {
+      toast.success('Đã lưu cài đặt!');
+      qc.invalidateQueries({ queryKey: ['settings'] });
+      qc.invalidateQueries({ queryKey: ['invoice'] }); // Includes the generated payment QR.
+    },
     onError: (e) => toast.error(e.response?.data?.message || 'Lỗi lưu cài đặt'),
   });
 
@@ -43,92 +49,52 @@ export default function SettingsPage() {
 
   if (isLoading) return <SkeletonDetail />;
 
+  const update = key => event => setForm({ ...form, [key]: event.target.value });
   return (
-    <div className="space-y-6 max-w-2xl">
-      <div className="flex items-center gap-3">
-        <Settings size={24} className="text-[#2E7D32]" />
-        <h1 className="text-2xl font-bold text-slate-900">Cài đặt</h1>
-      </div>
-
-      {/* Shop info */}
-      <div className="bg-white rounded-[24px] border border-slate-100 p-6 shadow-[0_8px_30px_rgba(0,0,0,0.01)] relative overflow-hidden group">
-        {/* Elegant botanical watermark ornament */}
-        <div className="absolute -right-4 -bottom-4 opacity-[0.015] text-[#2E7D32] pointer-events-none group-hover:scale-105 transition-transform duration-500 select-none">
-          <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-            <path d="M2 22c0 0 6-6 10-10C16 8 22 2 22 2" />
-            <path d="M12 12c-3 2-6 1-10 10" />
-            <path d="M12 12c2-3 1-6 10-10" />
-          </svg>
-        </div>
-        <h2 className="font-bold text-slate-800 text-base mb-5">Thông tin nhà trọ</h2>
-        <div className="space-y-4">
-          {[
-            { label: 'Tên nhà trọ', key: 'shopName', placeholder: 'Nhà trọ Hoa Hồng' },
-            { label: 'Địa chỉ', key: 'address', placeholder: '123 Đường ABC, Quận 1, TP.HCM' },
-            { label: 'Số điện thoại', key: 'phone', placeholder: '0901234567' },
-          ].map(({ label, key, placeholder }) => (
-            <div key={key}>
-              <label className="block text-sm font-semibold text-slate-600 mb-1.5">{label}</label>
-              <input
-                type="text"
-                value={form?.[key] || ''}
-                onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-                placeholder={placeholder}
-                data-testid={`settings-${key}`}
-                className="w-full px-4 py-2.5 border border-slate-100 bg-slate-50/50 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none font-medium text-slate-700"
-              />
+    <div className="desk">
+      <Heading title="Cài đặt" />
+      <div className="desk-columns settings-columns">
+        <div className="desk-stack">
+          <Panel title="Thông tin nhà trọ" icon={House}>
+            <div className="settings-fields">
+              {[
+                ['Tên nhà trọ', 'shopName', 'Nhà trọ Hoa Hồng'],
+                ['Số điện thoại', 'phone', '0901234567'],
+                ['Địa chỉ', 'address', '123 Đường ABC, Quận 1, TP.HCM'],
+              ].map(([label, key, placeholder]) => (
+                <label key={key} className={`desk-field ${key === 'address' ? 'full-row' : ''}`}>{label}
+                  <input value={form?.[key] || ''} onChange={update(key)} placeholder={placeholder} data-testid={`settings-${key}`} />
+                </label>
+              ))}
             </div>
-          ))}
-
-          <div>
-            <label className="block text-sm font-semibold text-slate-600 mb-1.5">Thông tin thanh toán / QR code</label>
-            <textarea
-              value={form?.paymentInfo || ''}
-              onChange={(e) => setForm({ ...form, paymentInfo: e.target.value })}
-              placeholder="Ví dụ: MB Bank 123456789 - Tên CK: Nguyen Van A\nHoặc nội dung QR MoMo/ZaloPay..."
-              rows={4}
-              data-testid="settings-paymentInfo"
-              className="w-full px-4 py-2.5 border border-slate-100 bg-slate-50/50 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none font-medium text-slate-700"
-            />
-            <p className="text-xs text-slate-400 font-semibold mt-2">Nội dung này sẽ được in trên hóa đơn và mã QR sẽ được tạo tự động nếu có.</p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-slate-600 mb-1.5">Webhook URL (Thông báo hóa đơn)</label>
-            <input
-              type="text"
-              value={form?.webhookUrl || ''}
-              onChange={(e) => setForm({ ...form, webhookUrl: e.target.value })}
-              placeholder="https://discord.com/api/webhooks/... hoặc endpoint tự động hóa"
-              data-testid="settings-webhookUrl"
-              className="w-full px-4 py-2.5 border border-slate-100 bg-slate-50/50 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none font-medium text-slate-700"
-            />
-            <p className="text-xs text-slate-400 font-semibold mt-2">Đường dẫn nhận dữ liệu hóa đơn tự động sang các kênh Discord/n8n/Make khi nhấn nút gửi thông báo.</p>
-          </div>
-          <button onClick={() => mutate(form)} disabled={isPending} data-testid="settings-save-btn"
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#2E7D32] hover:bg-[#2E7D32]/95 hover:shadow-[0_8px_20px_rgba(46,125,50,0.15)] text-white rounded-xl text-sm font-bold disabled:opacity-60 shadow-md active:scale-[0.98] transition-all duration-200">
-            <Save size={15} /> {isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
-          </button>
+          </Panel>
+          <Panel title="Thanh toán và thông báo" icon={QrCode} tone="pink">
+            <label className="desk-field">Thông tin thanh toán / QR code
+              <textarea value={form?.paymentInfo || ''} onChange={update('paymentInfo')} placeholder="Tên ngân hàng, số tài khoản và tên người nhận" rows={3} data-testid="settings-paymentInfo" />
+            </label>
+            <p className="desk-note">Thông tin này xuất hiện trên hóa đơn và được dùng để tạo mã QR.</p>
+            <label className="desk-field">Webhook URL (Thông báo hóa đơn)
+              <input value={form?.webhookUrl || ''} onChange={update('webhookUrl')} placeholder="https://discord.com/api/webhooks/…" data-testid="settings-webhookUrl" />
+            </label>
+            <p className="desk-note">Địa chỉ nhận thông báo trên Discord, n8n hoặc Make.</p>
+            <button className="dadu-pill dark" onClick={() => mutate(form)} disabled={isPending} data-testid="settings-save-btn">
+              <Save size={16} />{isPending ? 'Đang lưu…' : 'Lưu thay đổi'}
+            </button>
+          </Panel>
         </div>
-      </div>
-
-      {/* Export */}
-      <div className="bg-white rounded-[24px] border border-slate-100 p-6 shadow-[0_8px_30px_rgba(0,0,0,0.01)]">
-        <h2 className="font-bold text-slate-800 text-base mb-2">Xuất dữ liệu</h2>
-        <p className="text-sm text-slate-400 font-semibold mb-4">Tải toàn bộ hóa đơn theo năm ra file CSV để backup hoặc phân tích.</p>
-        <div className="flex items-center gap-3">
-          <input type="number" value={exportYear} onChange={(e) => setExportYear(Number(e.target.value))}
-            className="w-28 px-4 py-2.5 border border-slate-100 bg-slate-50/50 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:border-[#2E7D32] transition-all duration-200 outline-none font-bold text-slate-700" />
-          <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2.5 border border-emerald-100 hover:border-emerald-300 hover:bg-[#E8F5E9]/30 hover:text-[#2E7D32] rounded-xl text-sm font-bold text-slate-600 active:scale-[0.98] transition-all duration-200">
-            <Download size={14} /> Xuất CSV năm {exportYear}
-          </button>
+        <div className="desk-stack">
+          <Panel title="Xuất dữ liệu" icon={Download} tone="gold" className="sand-panel">
+            <p>Tải toàn bộ hóa đơn của năm đã chọn dưới dạng tệp CSV để lưu trữ hoặc phân tích.</p>
+            <label className="desk-field">Năm xuất hóa đơn
+              <input type="number" value={exportYear} onChange={e => setExportYear(Number(e.target.value))} />
+            </label>
+            <button className="dadu-pill" onClick={handleExport}><Download size={16} />Xuất CSV năm {exportYear}</button>
+          </Panel>
+          <ArchivePanel />
+          <Panel title="Thông tin ứng dụng" icon={Database} tone="sage">
+            <p>Kho lưu trữ cho phép khôi phục các mục đã ẩn. Tệp CSV không thay thế bản sao lưu cơ sở dữ liệu.</p>
+          </Panel>
         </div>
-      </div>
-
-      {/* Info */}
-      <div className="bg-[#E8F5E9]/50 border border-emerald-100 rounded-[20px] p-5 text-sm">
-        <h3 className="font-bold text-[#2E7D32] mb-2">💡 Thông tin ứng dụng</h3>
-        <p className="text-slate-600 font-medium">Dữ liệu được lưu trên Neon PostgreSQL và được tự động backup hàng ngày (7 ngày gần nhất).</p>
       </div>
     </div>
   );

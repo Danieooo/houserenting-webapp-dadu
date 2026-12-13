@@ -1,3 +1,6 @@
+@import "./assets/fonts/inter.css";
+@import "./home.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
