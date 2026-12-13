@@ -47,50 +47,16 @@ export function SkeletonTable() {
 
 export function SkeletonDashboard() {
   return (
-    <div className="space-y-6 animate-pulse">
-      {/* 3 Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm flex items-center justify-between">
-            <div className="space-y-2 flex-1">
-              <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-              <div className="h-6 bg-gray-200 rounded w-2/3"></div>
-              <div className="h-3 bg-gray-200 rounded w-1/3"></div>
-            </div>
-            <div className="h-10 w-10 bg-gray-200 rounded-xl"></div>
-          </div>
+    <div role="status" aria-label="Đang tải tổng quan" className="space-y-5 motion-safe:animate-pulse">
+      <div className="h-12 w-60 rounded-full bg-black/5" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {['blue', 'pink', 'gold', 'sage'].map(color => (
+          <div key={color} className="h-32 rounded-3xl opacity-60" style={{ background: `var(--${color})` }} />
         ))}
       </div>
-
-      {/* 2 Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm space-y-4">
-            <div className="h-4 bg-gray-200 rounded w-1/3 mb-4"></div>
-            <div className="h-48 bg-gray-50 rounded-lg flex items-end justify-between p-4 space-x-2">
-              {Array.from({ length: 6 }).map((_, j) => (
-                <div key={j} className="bg-gray-200 rounded-t w-full" style={{ height: `${20 + Math.random() * 60}%` }}></div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Lists skeleton */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm space-y-4">
-            <div className="flex justify-between items-center mb-2">
-              <div className="h-4 bg-gray-200 rounded w-1/3"></div>
-              <div className="h-3 bg-gray-200 rounded w-16"></div>
-            </div>
-            <div className="space-y-2">
-              {Array.from({ length: 3 }).map((_, j) => (
-                <div key={j} className="h-12 bg-gray-50 border border-gray-100 rounded-lg"></div>
-              ))}
-            </div>
-          </div>
-        ))}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="h-80 rounded-3xl bg-black/5" />
+        <div className="h-80 rounded-3xl bg-black/5" />
       </div>
     </div>
   );

@@ -66,6 +66,7 @@ test.describe('Happy Path Scenario', () => {
     await page.click('[data-testid="bulk-create-btn"]');
     await page.fill(`[data-testid^="bulk-electricity-now-${roomId}"]`, '100');
     await page.fill(`[data-testid^="bulk-water-now-${roomId}"]`, '10');
+    await page.click('[data-testid="bulk-preview-btn"]');
     await page.click('[data-testid="bulk-confirm-btn"]');
     await expect(page.locator('[data-testid="bulk-confirm-btn"]')).toBeHidden({ timeout: 20000 });
 

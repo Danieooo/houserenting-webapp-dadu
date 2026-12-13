@@ -1,20 +1,43 @@
+const { existingStatus } = require('../services/bulkBilling');
+const { withOwner, missing } = require('../services/ledger');
+const { invalid } = require('../utils/billing');
+const { billingPeriod, beforePeriod, latestFirst, integer } = require('../utils/billing');
 const prisma = require('../config/db');
 
 exports.getRooms = async (req, res, next) => {
   try {
+    const period = req.query.month || req.query.year ? billingPeriod(req.query) : null;
     const rooms = await prisma.room.findMany({
-      where: { userId: req.user.id },
+      where: { userId: req.user.id, archivedAt: null },
       include: {
-        tenants: { where: { active: true }, select: { id: true, name: true, phone: true, isRepresentative: true } },
-        invoices: {
-          orderBy: [{ year: 'desc' }, { month: 'desc' }],
-          take: 1,
-          select: { electricityNow: true, waterNow: true, totalAmount: true, paidAmount: true, paid: true, month: true, year: true },
+        tenants: {
+          where: { active: true, archivedAt: null }, orderBy: { id: 'asc' },
+          select: {
+            id: true, name: true, phone: true, isRepresentative: true,
+            ...(period && { invoices: {
+              where: { archivedAt: null, ...beforePeriod(period) }, orderBy: latestFirst, take: 1,
+              select: { closing: true, month: true, year: true },
+            } }),
+          },
         },
-        _count: { select: { invoices: true } },
+        invoices: {
+          where: { archivedAt: null, ...(period ? beforePeriod(period) : {}) },
+          orderBy: latestFirst,
+          take: 1,
+          select: { tenantId: true, closing: true, electricityNow: true, waterNow: true, totalAmount: true, paidAmount: true, paid: true, month: true, year: true },
+        },
+        _count: { select: { invoices: { where: { archivedAt: null } } } },
       },
       orderBy: { name: 'asc' },
     });
+    if (period) {
+      const existing = await prisma.invoice.findMany({ where: { userId: req.user.id, ...period },
+        select: { roomId: true, tenantId: true, archivedAt: true } });
+      for (const room of rooms) {
+        const tenant = room.tenants.find(t => t.isRepresentative) || room.tenants[0];
+        if (tenant) room.billingStatus = existingStatus(room, tenant, existing);
+      }
+    }
     res.json({ success: true, data: rooms });
   } catch (err) { next(err); }
 };
@@ -22,10 +45,10 @@ exports.getRooms = async (req, res, next) => {
 exports.getRoom = async (req, res, next) => {
   try {
     const room = await prisma.room.findFirst({
-      where: { id: Number(req.params.id), userId: req.user.id },
+      where: { id: Number(req.params.id), userId: req.user.id, archivedAt: null },
       include: {
-        tenants: { where: { active: true } },
-        invoices: { orderBy: [{ year: 'desc' }, { month: 'desc' }], take: 12 },
+        tenants: { where: { active: true, archivedAt: null } },
+        invoices: { where: { archivedAt: null }, orderBy: [{ year: 'desc' }, { month: 'desc' }], take: 12 },
       },
     });
     if (!room) return res.status(404).json({ success: false, message: 'Phòng không tồn tại', code: 'ROOM_NOT_FOUND' });
@@ -44,10 +67,10 @@ exports.createRoom = async (req, res, next) => {
         name,
         floor: floor ? Number(floor) : null,
         area: area ? Number(area) : null,
-        baseRent: Number(baseRent),
-        electricPrice: electricPrice ? Number(electricPrice) : 3500,
-        waterPrice: waterPrice ? Number(waterPrice) : 15000,
-        garbageFee: garbageFee ? Number(garbageFee) : 20000,
+        baseRent: integer(baseRent, 'Giá thuê', 1),
+        electricPrice: integer(electricPrice ?? 3500, 'Giá điện'),
+        waterPrice: integer(waterPrice ?? 15000, 'Giá nước'),
+        garbageFee: integer(garbageFee ?? 20000, 'Phí rác'),
         userId: req.user.id,
       },
     });
@@ -57,48 +80,39 @@ exports.createRoom = async (req, res, next) => {
 
 exports.updateRoom = async (req, res, next) => {
   try {
-    const room = await prisma.room.findFirst({ where: { id: Number(req.params.id), userId: req.user.id } });
+    const room = await prisma.room.findFirst({ where: { id: Number(req.params.id), userId: req.user.id, archivedAt: null } });
     if (!room) return res.status(404).json({ success: false, message: 'Phòng không tồn tại', code: 'ROOM_NOT_FOUND' });
 
     const { name, floor, area, baseRent, electricPrice, waterPrice, garbageFee, status } = req.body;
-    const updated = await prisma.room.update({
-      where: { id: room.id },
+    const updated = await withOwner(req.user.id, tx => tx.room.update({
+      where: { id: room.id, archivedAt: null },
       data: {
         ...(name && { name }),
         floor: floor !== undefined ? (floor ? Number(floor) : null) : undefined,
         area: area !== undefined ? (area ? Number(area) : null) : undefined,
-        ...(baseRent && { baseRent: Number(baseRent) }),
-        ...(electricPrice && { electricPrice: Number(electricPrice) }),
-        ...(waterPrice && { waterPrice: Number(waterPrice) }),
-        ...(garbageFee && { garbageFee: Number(garbageFee) }),
+        ...(baseRent !== undefined && { baseRent: integer(baseRent, 'Giá thuê', 1) }),
+        ...(electricPrice !== undefined && { electricPrice: integer(electricPrice, 'Giá điện') }),
+        ...(waterPrice !== undefined && { waterPrice: integer(waterPrice, 'Giá nước') }),
+        ...(garbageFee !== undefined && { garbageFee: integer(garbageFee, 'Phí rác') }),
         ...(status && { status }),
       },
-    });
+    }));
     res.json({ success: true, data: updated });
   } catch (err) { next(err); }
 };
 
 exports.deleteRoom = async (req, res, next) => {
   try {
-    const room = await prisma.room.findFirst({ where: { id: Number(req.params.id), userId: req.user.id } });
-    if (!room) return res.status(404).json({ success: false, message: 'Phòng không tồn tại', code: 'ROOM_NOT_FOUND' });
-    if (room.status === 'OCCUPIED') {
-      return res.status(400).json({ success: false, message: 'Không thể xóa phòng đang có người thuê', code: 'ROOM_OCCUPIED' });
-    }
-
-    // Thực hiện xóa cascade các dữ liệu liên quan trong một Transaction đồng bộ
-    // Thứ tự xóa bắt buộc: Hóa đơn -> Tài liệu CCCD/Hợp đồng -> Khách thuê -> Phòng
-    await prisma.$transaction([
-      // 1. Xóa tất cả hóa đơn liên quan đến phòng này trước (để tránh Invoice_tenantId_fkey vi phạm)
-      prisma.invoice.deleteMany({ where: { roomId: room.id } }),
-      // 2. Xóa tất cả tài liệu đính kèm CCCD/Hợp đồng của khách thuê thuộc phòng này
-      prisma.tenantFile.deleteMany({ where: { tenant: { roomId: room.id } } }),
-      // 3. Xóa tất cả lịch sử khách thuê (bao gồm cả active = false) thuộc phòng này
-      prisma.tenant.deleteMany({ where: { roomId: room.id } }),
-      // 4. Cuối cùng là xóa bản ghi phòng
-      prisma.room.delete({ where: { id: room.id } })
-    ]);
-
-    res.json({ success: true, message: 'Đã xóa phòng' });
+    const userId = req.user.id;
+    await withOwner(userId, async tx => {
+      const id = Number(req.params.id);
+      const room = await tx.room.findFirst({ where: { id, userId, archivedAt: null } });
+      if (!room) missing('Phòng không tồn tại');
+      if (room.status === 'OCCUPIED' || await tx.tenant.count({ where: { roomId: id, active: true, archivedAt: null } })) {
+        invalid('Không thể lưu trữ phòng đang có người thuê');
+      }
+      await tx.room.update({ where: { id }, data: { archivedAt: new Date() } });
+    });
+    res.json({ success: true, message: 'Đã lưu trữ phòng' });
   } catch (err) { next(err); }
 };

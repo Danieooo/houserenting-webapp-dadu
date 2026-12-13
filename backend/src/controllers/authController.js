@@ -1,9 +1,10 @@
+const { randomUUID } = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const prisma = require('../config/db');
 
 const genAccessToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '15m' });
-const genRefreshToken = (id) => jwt.sign({ id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+const genRefreshToken = (id) => jwt.sign({ id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d', jwtid: randomUUID() });
 
 exports.register = async (req, res, next) => {
   try {
@@ -51,7 +52,13 @@ exports.refresh = async (req, res, next) => {
     if (!stored || stored.expiresAt < new Date()) {
       return res.status(401).json({ success: false, message: 'Refresh token hết hạn, vui lòng đăng nhập lại', code: 'UNAUTHORIZED' });
     }
-    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    let decoded;
+    try {
+      decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    } catch (error) {
+      if (!(error instanceof jwt.JsonWebTokenError)) throw error;
+      return res.status(401).json({ success: false, message: 'Vui lòng đăng nhập lại', code: 'UNAUTHORIZED' });
+    }
     const accessToken = genAccessToken(decoded.id);
     res.json({ success: true, accessToken });
   } catch (err) { next(err); }

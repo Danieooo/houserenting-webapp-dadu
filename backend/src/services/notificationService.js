@@ -1,3 +1,4 @@
+const { rentBreakdown, outstanding } = require('./invoiceService');
 const prisma = require('../config/db');
 
 const formatCurrency = (val) => {
@@ -15,7 +16,7 @@ exports.sendInvoiceWebhook = async (invoiceId, appUrl = 'http://localhost:5173')
       },
     });
 
-    if (!invoice) {
+    if (!invoice || invoice.archivedAt) {
       throw new Error(`Invoice with ID ${invoiceId} not found`);
     }
 
@@ -26,9 +27,12 @@ exports.sendInvoiceWebhook = async (invoiceId, appUrl = 'http://localhost:5173')
     const webhookUrl = settings?.webhookUrl;
     if (!webhookUrl || webhookUrl.trim() === '') {
       console.log(`[Notification Service] No webhook URL configured for user ${invoice.userId}. Skipping.`);
-      return { success: false, message: 'No webhook URL configured' };
+      return { success: false, message: 'Chưa cấu hình webhook' };
     }
 
+    if (process.env.NODE_ENV === 'development') {
+      return { success: false, message: 'Webhook bị tắt khi chạy local' };
+    }
     const elecUsed = invoice.electricityNow - invoice.electricityPrev;
     const waterUsed = invoice.waterNow - invoice.waterPrev;
     const shopName = settings?.shopName || 'Nhà trọ';
@@ -39,20 +43,22 @@ exports.sendInvoiceWebhook = async (invoiceId, appUrl = 'http://localhost:5173')
 Kính gửi anh/chị **${invoice.tenant.name}**,
 Nhà trọ **${shopName}** xin thông báo tiền phòng tháng ${invoice.month}/${invoice.year} như sau:
 
-- **Tiền phòng cơ bản:** ${formatCurrency(invoice.baseRent)}
+- **Tiền phòng cơ bản:** ${formatCurrency(rentBreakdown(invoice).proRataRent)}
 - **Tiền điện:** ${elecUsed} kWh (${invoice.electricityPrev} → ${invoice.electricityNow}) × ${formatCurrency(invoice.electricityPrice)} = ${formatCurrency(elecUsed * invoice.electricityPrice)}
 - **Tiền nước:** ${waterUsed} m³ (${invoice.waterPrev} → ${invoice.waterNow}) × ${formatCurrency(invoice.waterPrice)} = ${formatCurrency(waterUsed * invoice.waterPrice)}
 - **Phí vệ sinh/rác:** ${formatCurrency(invoice.garbageFee)}
-${invoice.otherFees > 0 ? `- **Phí khác (${invoice.otherNote || 'Không có'}):** ${formatCurrency(invoice.otherFees)}\n` : ''}
+${invoice.carry ? `- **Số dư kỳ trước:** ${formatCurrency(invoice.carry)}` : ''}
+${invoice.otherFees !== 0 ? `- **Phí khác (${invoice.otherNote || 'Không có'}):** ${formatCurrency(invoice.otherFees)}\n` : ''}
 ----------------------------------
 💰 **TỔNG CỘNG:** **${formatCurrency(invoice.totalAmount)}**
+**Còn phải thu:** ${formatCurrency(outstanding(invoice))}
 
 *Quý khách vui lòng thanh toán bằng cách quét mã QR trên hóa đơn hoặc chuyển khoản theo thông tin:*
 🏦 ${settings?.paymentInfo || 'Thông tin ngân hàng cấu hình trong Cài đặt'}
 
 👉 **Xem hóa đơn chi tiết tại:** ${appUrl}/invoices/${invoice.id}`;
 
-    console.log(`[Notification Service] Sending webhook to ${webhookUrl}...`);
+
 
     const response = await fetch(webhookUrl, {
       method: 'POST',
@@ -71,8 +77,9 @@ ${invoice.otherFees > 0 ? `- **Phí khác (${invoice.otherNote || 'Không có'})
           month: invoice.month,
           year: invoice.year,
           totalAmount: invoice.totalAmount,
+          outstanding: outstanding(invoice),
           appUrl: `${appUrl}/invoices/${invoice.id}`,
-          invoice,
+          invoice: { ...invoice, legacyData: undefined },
           settings: {
             shopName: settings?.shopName,
             address: settings?.address,

@@ -62,6 +62,7 @@ test('keeps invoice notification usable when tenant has no phone but has zaloCon
   await page.click('[data-testid="bulk-create-btn"]');
   await page.fill(`[data-testid^="bulk-electricity-now-${roomId}"]`, '50');
   await page.fill(`[data-testid^="bulk-water-now-${roomId}"]`, '8');
+  await page.click('[data-testid="bulk-preview-btn"]');
   await page.click('[data-testid="bulk-confirm-btn"]');
   await expect(page.locator('[data-testid="bulk-confirm-btn"]')).toBeHidden({ timeout: 20000 });
 

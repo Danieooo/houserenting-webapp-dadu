@@ -1,47 +1,26 @@
 const prisma = require('../config/db');
-const { calculateTotal, calculateCarryoverBalance } = require('../services/invoiceService');
-const { parsePaymentInfo, buildVietQRString } = require('./pdfController');
+const { calculateTotal, prepareInvoice, rentBreakdown } = require('../services/invoiceService');
+const { billingPeriod, beforePeriod, latestFirst, integer, invalid } = require('../utils/billing');
+const { invoiceQrPayload } = require('./pdfController');
+const { withOwner, reconcile, recordPayment, missing } = require('../services/ledger');
 const QRCode = require('qrcode');
-const fs = require('fs');
-const path = require('path');
 
-const getInvoiceQrCodeUrl = async (invoice, settings) => {
-
-  const qrPayload = settings?.paymentInfo?.trim();
-  if (qrPayload) {
-    let finalQrPayload = qrPayload;
-    try {
-      const parsed = parsePaymentInfo(qrPayload);
-      if (parsed) {
-        if (parsed.isRawVietQR) {
-          finalQrPayload = parsed.rawString;
-        } else {
-          const memo = `PHONG ${invoice.room.name.toUpperCase()} TT TIEN NHA T${invoice.month}`;
-          const merchantName = settings.shopName || 'HOUSE RENTING';
-          finalQrPayload = buildVietQRString(parsed.bankBin, parsed.accountNumber, invoice.totalAmount, memo, merchantName);
-        }
-      }
-    } catch (err) {
-      console.error('[QR URL] Error parsing dynamic QR payload:', err);
-    }
-
-    try {
-      const dataUrl = await QRCode.toDataURL(finalQrPayload, { margin: 1, width: 250 });
-      return dataUrl;
-    } catch (err) {
-      console.error('[QR URL] Error generating dynamic QR image:', err);
-    }
+async function getInvoiceQrCodeUrl(invoice, settings) {
+  const payload = invoiceQrPayload(invoice, settings);
+  if (!payload) return null;
+  try {
+    return await QRCode.toDataURL(payload, { margin: 1, width: 250 });
+  } catch {
+    return null;
   }
-
-  return null;
-};
+}
 
 exports.getInvoices = async (req, res, next) => {
   try {
     const { month, year, roomId, paid } = req.query;
     const invoices = await prisma.invoice.findMany({
       where: {
-        userId: req.user.id,
+        userId: req.user.id, archivedAt: null,
         ...(month && { month: Number(month) }),
         ...(year && { year: Number(year) }),
         ...(roomId && { roomId: Number(roomId) }),
@@ -60,277 +39,125 @@ exports.getInvoices = async (req, res, next) => {
 exports.getInvoice = async (req, res, next) => {
   try {
     const invoice = await prisma.invoice.findFirst({
-      where: { id: Number(req.params.id), userId: req.user.id },
+      where: { id: Number(req.params.id), userId: req.user.id, archivedAt: null },
       include: {
         room: true,
-        tenant: { include: { files: true } },
+        tenant: { include: { files: { where: { archivedAt: null } } } },
+        payments: { orderBy: { id: 'asc' } },
         user: { select: { id: true, name: true, settings: true } },
       },
     });
     if (!invoice) return res.status(404).json({ success: false, message: 'Hóa đơn không tồn tại', code: 'NOT_FOUND' });
-    
+
     const qrCodeDataUrl = await getInvoiceQrCodeUrl(invoice, invoice.user.settings);
-    res.json({ success: true, data: { ...invoice, qrCodeDataUrl } });
+    res.json({ success: true, data: { ...invoice, ...rentBreakdown(invoice), qrCodeDataUrl } });
   } catch (err) { next(err); }
 };
 
 exports.createInvoice = async (req, res, next) => {
   try {
-    const {
-      roomId, tenantId, month, year,
-      electricityPrev, electricityNow,
-      waterPrev, waterNow,
-      otherFees = 0, otherNote,
-      periodStart, periodEnd, note,
-    } = req.body;
+    const { roomId, tenantId } = req.body;
+    const period = billingPeriod(req.body);
+    const invoice = await withOwner(req.user.id, async tx => {
+      const room = await tx.room.findFirst({ where: { id: Number(roomId), userId: req.user.id, archivedAt: null } });
+      if (!room) missing('Phòng không tồn tại');
 
-    const room = await prisma.room.findFirst({ where: { id: Number(roomId), userId: req.user.id } });
-    if (!room) return res.status(404).json({ success: false, message: 'Phòng không tồn tại', code: 'ROOM_NOT_FOUND' });
+      const tenant = await tx.tenant.findFirst({ where: { id: Number(tenantId), roomId: room.id, active: true, archivedAt: null } });
+      if (!tenant) missing('Khách thuê không tồn tại');
 
-    const tenant = await prisma.tenant.findFirst({ where: { id: Number(tenantId), roomId: room.id } });
-    if (!tenant) return res.status(404).json({ success: false, message: 'Khách thuê không tồn tại', code: 'TENANT_NOT_FOUND' });
-
-    const start = periodStart ? new Date(periodStart) : new Date(year, month - 1, 1);
-    const end = periodEnd ? new Date(periodEnd) : new Date(year, month, 0);
-
-    // Tính toán nợ cũ hoặc trừ tiền thừa gối đầu từ tháng trước (nếu có)
-    const lastInvoice = await prisma.invoice.findFirst({
-      where: { roomId: room.id },
-      orderBy: [{ year: 'desc' }, { month: 'desc' }],
-    });
-    const { finalOtherFees, finalOtherNote } = calculateCarryoverBalance(lastInvoice, otherFees, otherNote);
-
-    const totalAmount = calculateTotal({
-      baseRent: room.baseRent,
-      electricityPrev: Number(electricityPrev),
-      electricityNow: Number(electricityNow),
-      electricityPrice: room.electricPrice,
-      waterPrev: Number(waterPrev),
-      waterNow: Number(waterNow),
-      waterPrice: room.waterPrice,
-      garbageFee: room.garbageFee,
-      otherFees: finalOtherFees,
-      periodStart: start,
-      periodEnd: end,
-    });
-
-    const invoice = await prisma.invoice.create({
-      data: {
-        roomId: room.id,
-        tenantId: tenant.id,
-        userId: req.user.id,
-        month: Number(month),
-        year: Number(year),
-        baseRent: room.baseRent,
-        electricityPrev: Number(electricityPrev),
-        electricityNow: Number(electricityNow),
-        electricityPrice: room.electricPrice,
-        waterPrev: Number(waterPrev),
-        waterNow: Number(waterNow),
-        waterPrice: room.waterPrice,
-        garbageFee: room.garbageFee,
-        otherFees: finalOtherFees,
-        otherNote: finalOtherNote,
-        periodStart: start,
-        periodEnd: end,
-        totalAmount,
-        note: note || null,
-      },
+      const roommateBill = await tx.invoice.findFirst({
+        where: { userId: req.user.id, roomId: room.id, ...period, archivedAt: null,
+          tenantId: { not: tenant.id }, tenant: { active: true, archivedAt: null } },
+      });
+      if (roommateBill) invalid('Phòng đã có hóa đơn của khách đang ở trong kỳ này');
+      const previous = await tx.invoice.findFirst({
+        where: { roomId: room.id, archivedAt: null, ...beforePeriod(period) }, orderBy: latestFirst,
+      });
+      const invoice = await tx.invoice.create({
+        data: prepareInvoice(room, tenant.id, period, req.body, previous),
+      });
+      await reconcile(tx, req.user.id, tenant.id);
+      return tx.invoice.findUnique({ where: { id: invoice.id } });
     });
     res.status(201).json({ success: true, data: invoice });
   } catch (err) {
     if (err.code === 'P2002') {
-      return res.status(400).json({ success: false, message: 'Hóa đơn tháng này đã tồn tại', code: 'INVOICE_DUPLICATE' });
+      return res.status(400).json({ success: false, message: 'Hóa đơn tháng này đã tồn tại. Kiểm tra cả Kho lưu trữ.', code: 'INVOICE_DUPLICATE' });
     }
     next(err);
   }
 };
 
-exports.bulkCreateInvoices = async (req, res, next) => {
-  try {
-    const { month, year, readings = {} } = req.body;
-    if (!month || !year) {
-      return res.status(400).json({ success: false, message: 'Thiếu tháng/năm', code: 'VALIDATION_ERROR' });
-    }
+const { bulkBilling } = require('../services/bulkBilling');
+function batchEndpoint(preview) {
+  return async (req, res, next) => {
+    try {
+      const data = await withOwner(req.user.id, tx => bulkBilling(tx, req.user.id, req.body, preview));
+      const message = preview ? 'Xem trước' : `Đã tạo ${data.created} hóa đơn.` +
+        (data.skipped ? ` Bỏ qua: ${data.skippedRooms.join(', ')}` : '');
+      res.status(preview ? 200 : 201).json({ success: true, message, data });
+    } catch (err) { next(err); }
+  };
+}
+exports.previewInvoices = batchEndpoint(true);
+exports.bulkCreateInvoices = batchEndpoint(false);
 
-    // Lấy tất cả phòng đang có người (OCCUPIED) của user
-    const rooms = await prisma.room.findMany({
-      where: { userId: req.user.id, status: 'OCCUPIED' },
-      include: { tenants: { where: { active: true } } },
-    });
-
-    const periodStart = new Date(year, month - 1, 1);
-    const periodEnd = new Date(year, month, 0);
-    const created = [];
-    const skipped = [];
-
-    for (const room of rooms) {
-      const tenant = room.tenants.find(t => t.isRepresentative) || room.tenants[0];
-      if (!tenant) continue;
-
-      // Tự động điền electricityPrev từ hóa đơn tháng trước
-      const lastInvoice = await prisma.invoice.findFirst({
-        where: { roomId: room.id },
-        orderBy: [{ year: 'desc' }, { month: 'desc' }],
+// A mutation and every dependent balance commit together before responding.
+function changeInvoice(change) {
+  return async (req, res, next) => {
+    try {
+      const userId = req.user.id;
+      const id = integer(req.params.id, 'Mã hóa đơn', 1);
+      const data = await withOwner(userId, async tx => {
+        const invoice = await tx.invoice.findFirst({ where: { id, userId, archivedAt: null } });
+        if (!invoice) missing('Hóa đơn không tồn tại');
+        await change(tx, invoice, req.body || {});
+        await reconcile(tx, userId, invoice.tenantId);
+        return tx.invoice.findUnique({ where: { id } });
       });
-      const dbElectricityPrev = lastInvoice?.electricityNow ?? 0;
-      const dbWaterPrev = lastInvoice?.waterNow ?? 0;
+      res.json({ success: true, data });
+    } catch (err) { next(err); }
+  };
+}
 
-      // Kiểm tra đã tồn tại chưa
-      const existing = await prisma.invoice.findFirst({
-        where: { roomId: room.id, tenantId: tenant.id, month: Number(month), year: Number(year) },
-      });
-      if (existing) { skipped.push(room.name); continue; }
+exports.updateInvoice = changeInvoice(async (tx, invoice, body) => {
+  const {
+    electricityPrev, electricityNow, waterPrev, waterNow,
+    otherFees, otherNote, note, periodStart, periodEnd,
+  } = body;
+  const updatedData = {
+    ...(electricityPrev !== undefined && { electricityPrev: integer(electricityPrev, 'Chỉ số điện nước') }),
+    ...(electricityNow !== undefined && { electricityNow: integer(electricityNow, 'Chỉ số điện nước') }),
+    ...(waterPrev !== undefined && { waterPrev: integer(waterPrev, 'Chỉ số điện nước') }),
+    ...(waterNow !== undefined && { waterNow: integer(waterNow, 'Chỉ số điện nước') }),
+    ...(otherFees !== undefined && { otherFees: integer(otherFees === '' ? 0 : otherFees, 'Phí khác', -2147483648) }),
+    ...(otherNote !== undefined && { otherNote }),
+    ...(note !== undefined && { note }),
+    ...(periodStart && { periodStart: new Date(periodStart) }),
+    ...(periodEnd && { periodEnd: new Date(periodEnd) }),
+  };
+  const chargeAmount = calculateTotal({ ...invoice, ...updatedData });
+  await tx.invoice.update({ where: { id: invoice.id }, data: { ...updatedData, chargeAmount } });
+});
 
-      const roomReadings = readings[room.id] || {};
-      const eNowStr = roomReadings.electricityNow;
-      const wNowStr = roomReadings.waterNow;
-      const ePrevStr = roomReadings.electricityPrev;
-      const wPrevStr = roomReadings.waterPrev;
-      const otherFeesVal = roomReadings.otherFees;
-      const otherNoteVal = roomReadings.otherNote;
+exports.deleteInvoice = changeInvoice(async (tx, invoice) => {
+  if (invoice.paidAmount) invalid('Không thể lưu trữ hóa đơn đã ghi nhận tiền thu.');
+  await tx.invoice.update({ where: { id: invoice.id }, data: { archivedAt: new Date() } });
+});
 
-      const electricityPrev = (ePrevStr !== undefined && ePrevStr !== '') ? Number(ePrevStr) : dbElectricityPrev;
-      const waterPrev = (wPrevStr !== undefined && wPrevStr !== '') ? Number(wPrevStr) : dbWaterPrev;
-
-      const electricityNow = (eNowStr !== undefined && eNowStr !== '') ? Number(eNowStr) : electricityPrev;
-      const waterNow = (wNowStr !== undefined && wNowStr !== '') ? Number(wNowStr) : waterPrev;
-
-      // Tính toán nợ cũ hoặc trừ tiền thừa gối đầu (nếu có)
-      const { finalOtherFees, finalOtherNote } = calculateCarryoverBalance(lastInvoice, otherFeesVal, otherNoteVal);
-
-      const totalAmount = calculateTotal({
-        baseRent: room.baseRent,
-        electricityPrev,
-        electricityNow,
-        electricityPrice: room.electricPrice,
-        waterPrev,
-        waterNow,
-        waterPrice: room.waterPrice,
-        garbageFee: room.garbageFee,
-        otherFees: finalOtherFees,
-        periodStart,
-        periodEnd,
-      });
-
-      const invoice = await prisma.invoice.create({
-        data: {
-          roomId: room.id,
-          tenantId: tenant.id,
-          userId: req.user.id,
-          month: Number(month),
-          year: Number(year),
-          baseRent: room.baseRent,
-          electricityPrev,
-          electricityNow,
-          electricityPrice: room.electricPrice,
-          waterPrev,
-          waterNow,
-          waterPrice: room.waterPrice,
-          garbageFee: room.garbageFee,
-          otherFees: finalOtherFees,
-          otherNote: finalOtherNote,
-          periodStart,
-          periodEnd,
-          totalAmount,
-        },
-      });
-      created.push(invoice);
-    }
-
-    res.status(201).json({
-      success: true,
-      message: `Đã tạo ${created.length} hóa đơn. Bỏ qua: ${skipped.join(', ') || 'không có'}`,
-      data: { created: created.length, skipped: skipped.length, skippedRooms: skipped },
-    });
-  } catch (err) { next(err); }
-};
-
-exports.updateInvoice = async (req, res, next) => {
-  try {
-    const invoice = await prisma.invoice.findFirst({ where: { id: Number(req.params.id), userId: req.user.id } });
-    if (!invoice) return res.status(404).json({ success: false, message: 'Hóa đơn không tồn tại', code: 'NOT_FOUND' });
-
-    const {
-      electricityPrev, electricityNow, waterPrev, waterNow,
-      otherFees, otherNote, note, periodStart, periodEnd,
-    } = req.body;
-
-    const updatedData = {
-      ...(electricityPrev !== undefined && { electricityPrev: Number(electricityPrev) }),
-      ...(electricityNow !== undefined && { electricityNow: Number(electricityNow) }),
-      ...(waterPrev !== undefined && { waterPrev: Number(waterPrev) }),
-      ...(waterNow !== undefined && { waterNow: Number(waterNow) }),
-      ...(otherFees !== undefined && { otherFees: Number(otherFees) }),
-      ...(otherNote !== undefined && { otherNote }),
-      ...(note !== undefined && { note }),
-      ...(periodStart && { periodStart: new Date(periodStart) }),
-      ...(periodEnd && { periodEnd: new Date(periodEnd) }),
-    };
-
-    // Tính lại totalAmount
-    const merged = { ...invoice, ...updatedData };
-    const totalAmount = calculateTotal({
-      baseRent: merged.baseRent,
-      electricityPrev: merged.electricityPrev,
-      electricityNow: merged.electricityNow,
-      electricityPrice: merged.electricityPrice,
-      waterPrev: merged.waterPrev,
-      waterNow: merged.waterNow,
-      waterPrice: merged.waterPrice,
-      garbageFee: merged.garbageFee,
-      otherFees: merged.otherFees,
-      periodStart: merged.periodStart,
-      periodEnd: merged.periodEnd,
-    });
-
-    const updated = await prisma.invoice.update({
-      where: { id: invoice.id },
-      data: { ...updatedData, totalAmount },
-    });
-    res.json({ success: true, data: updated });
-  } catch (err) { next(err); }
-};
-
-exports.deleteInvoice = async (req, res, next) => {
-  try {
-    const invoice = await prisma.invoice.findFirst({ where: { id: Number(req.params.id), userId: req.user.id } });
-    if (!invoice) return res.status(404).json({ success: false, message: 'Hóa đơn không tồn tại', code: 'NOT_FOUND' });
-    await prisma.invoice.delete({ where: { id: invoice.id } });
-    res.json({ success: true, message: 'Đã xóa hóa đơn' });
-  } catch (err) { next(err); }
-};
-
-exports.markPaid = async (req, res, next) => {
-  try {
-    const invoice = await prisma.invoice.findFirst({ where: { id: Number(req.params.id), userId: req.user.id } });
-    if (!invoice) return res.status(404).json({ success: false, message: 'Hóa đơn không tồn tại', code: 'NOT_FOUND' });
-    
-    const { paidAmount } = req.body;
-    const amount = paidAmount !== undefined ? Number(paidAmount) : invoice.totalAmount;
-    
-    const updated = await prisma.invoice.update({
-      where: { id: invoice.id },
-      data: {
-        paid: amount >= invoice.totalAmount,
-        paidDate: amount > 0 ? new Date() : null,
-        paidAmount: amount > 0 ? amount : null,
-      },
-    });
-    res.json({ success: true, data: updated });
-  } catch (err) { next(err); }
-};
+exports.markPaid = changeInvoice(recordPayment);
 
 exports.notifyInvoice = async (req, res, next) => {
   try {
     const invoiceId = Number(req.params.id);
-    const invoice = await prisma.invoice.findFirst({ where: { id: invoiceId, userId: req.user.id } });
+    const invoice = await prisma.invoice.findFirst({ where: { id: invoiceId, userId: req.user.id, archivedAt: null } });
     if (!invoice) return res.status(404).json({ success: false, message: 'Hóa đơn không tồn tại', code: 'NOT_FOUND' });
 
     const { sendInvoiceWebhook } = require('../services/notificationService');
     const origin = req.headers.origin || 'http://localhost:5173';
 
     const result = await sendInvoiceWebhook(invoiceId, origin);
+    if (!result.success) return res.status(400).json({ success: false, message: result.message || 'Chưa cấu hình webhook' });
     res.json({ success: true, message: result.message });
   } catch (err) { next(err); }
 };

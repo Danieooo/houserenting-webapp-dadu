@@ -48,6 +48,7 @@ enum RoomStatus {
 }
 
 model Room {
+  archivedAt DateTime?
   id            Int        @id @default(autoincrement())
   name          String
   floor         Int?
@@ -65,6 +66,7 @@ model Room {
 }
 
 model Tenant {
+  archivedAt DateTime?
   id          Int          @id @default(autoincrement())
   name        String
   phone       String       @default("")
@@ -83,6 +85,7 @@ model Tenant {
 }
 
 model TenantFile {
+  archivedAt DateTime?
   id        Int      @id @default(autoincrement())
   tenantId  Int
   tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -92,6 +95,7 @@ model TenantFile {
 }
 
 model Invoice {
+  archivedAt DateTime?
   id               Int       @id @default(autoincrement())
   roomId           Int
   room             Room      @relation(fields: [roomId], references: [id])
@@ -120,5 +124,24 @@ model Invoice {
   note             String?
   createdAt        DateTime  @default(now())
 
+  payments      Payment[]
+  chargeAmount  Int
+  carry         Int        @default(0)
+  closing       Int        @default(0)
+  dueAmount     Int        @default(0)
+  legacyData    Json?
+
   @@unique([roomId, tenantId, month, year])
+}
+
+model Payment {
+  id          Int       @id @default(autoincrement())
+  invoiceId   Int
+  invoice     Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  amount      Int
+  kind        String
+  key         String?
+  recordedAt  DateTime? @default(now())
+
+  @@unique([invoiceId, key])
 }

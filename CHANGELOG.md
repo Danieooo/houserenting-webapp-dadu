@@ -5,6 +5,25 @@ All notable changes to the **House Renting App** project will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — Dadu Phase 2
+
+- Fixed partial collections, zero-priced utilities, period/tenant carry-forward, batch validation and atomicity, prorated receipts, dynamic QR amounts, CSV escaping and Vietnamese PDF rendering. Bundled Noto Sans with its OFL license.
+- Corrected login/refresh and cache handling, checkout and representative changes, upload errors and missing-webhook feedback. Clarified permanent deletion warnings. Retained disabled PDF and notification controls.
+- Added the two missing migration columns for clean installs; no schema.prisma changes. Added local PostgreSQL integration and Chromium regression coverage, spec, plan, task updates and `docs/PHASE2.md`.
+
+## [Unreleased] — Dadu rental workspace
+
+- Applied the home palette and responsive layout to the seven room, tenant, invoice and settings screens, with shared panels, form controls and native dialogs.
+- Added room status filtering and local search for rooms and tenants, illustrated room cards, a contact directory and month-grouped billing records. Split the receipt from its action panel. Initialize the meter editor with the loaded invoice when opened.
+- Added desktop/phone Playwright coverage in `frontend/e2e/workspace.spec.js`. PDF/notify buttons remain disabled per UAT. No API, database or production authentication changes.
+
+## [Unreleased] — Dadu home
+
+- Replaced the sign-in banner and dashboard hero with an original apartment illustration, local Inter type, warm paper theme and responsive navigation.
+- Added four metrics, switchable six-month charts, a current occupancy breakdown and searchable unpaid/expiring lists. Partial payments reduce the displayed balance.
+- Added the isolated `/preview` sample page and Playwright coverage. The authenticated dashboard still uses the original five API endpoints. Routes now load on demand.
+- Design and verification: `docs/superpowers/{specs,plans}/2026-12-13-home.md`, `frontend/e2e/home.spec.js`.
+
 ## [1.6.2] - 2026-08-29
 
 ### Added
@@ -395,3 +414,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - PDF: Táº¡o tá»‡p PDF hÃ³a Ä‘Æ¡n nhÃºng font Segoe UI TTF hiá»ƒn thá»‹ tiáº¿ng Viá»‡t Unicode vÃ  tÃ­ch há»£p mÃ£ QR thanh toÃ¡n Ä‘á»™ng VietQR.
   - Dashboard: Biá»ƒu Ä‘á»“ doanh thu Recharts vÃ  cáº£nh bÃ¡o ná»£/há»£p Ä‘á»“ng háº¿t háº¡n.
   - Settings: LÆ°u cÃ i Ä‘áº·t chá»§ trá» vÃ  nÃºt sao lÆ°u dá»¯ liá»‡u toÃ n nÄƒm ra CSV.
+
+## Dadu Phase 2.1 — local release candidate
+- Added Payment ledger, legacy snapshots, signed carryover, late-payment settlement, duplicate guards, separate period charges, reconciled QR/PDF/CSV/dashboard and receipt history.
+- Replaced destructive room, tenant, attachment and invoice deletion with owner-scoped archive/restore. Representative changes retain existing bills.
+- Added embedded local PostgreSQL launcher, dev isolation, repeatable-read JSON snapshots and checked local restoration. See docs/PHASE2.1.md, specs and plans for deployment gates, staging limitations and tests. No production deploy.
+
+## Dadu Phase 3 — local
+- Select eligible rooms, retain per-period drafts within the dialog, explicitly confirm zero consumption, preview charges and settled receivables, highlight usage spikes and reject stale batches.
+- Share payment and tenant forms across list/detail shortcuts. Search invoices without diacritics. No new dependencies or database migrations. See docs/PHASE3.md.

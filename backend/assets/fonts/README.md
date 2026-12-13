@@ -1,7 +1,1 @@
-Place a Vietnamese-supporting TrueType font in this folder for PDF generation.
-
-Recommended options:
-- segoeui.ttf
-- NotoSans-Regular.ttf
-
-If this file exists, the PDF generator will embed it and preserve Vietnamese accents.
+NotoSans-Regular.ttf is bundled for Vietnamese invoices. Source: https://github.com/notofonts/noto-fonts/tree/main/hinted/ttf/NotoSans (SIL Open Font License 1.1, see OFL.txt).
